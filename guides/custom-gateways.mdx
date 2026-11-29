@@ -149,6 +149,8 @@ Request body:
 }
 ```
 
+Charge `amount`, which is the order total. `items` describe what the buyer is paying for, and each `unitPrice` already includes a percentage coupon. A fixed-amount coupon comes off the total instead of off the items, so the items can add up to more than `amount`.
+
 Before creating a payment, verify `Gamecart-Signature` with the shared secret. See [Webhook signatures](/webhooks/signatures) for the canonical string.
 
 Your response must be `2xx` JSON:
