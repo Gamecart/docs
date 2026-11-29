@@ -185,6 +185,7 @@ components:
       - MANUAL
       - CUSTOM
       - FREE
+      - NOWPAYMENTS
       type: string
     Instant:
       examples:
@@ -194,8 +195,8 @@ components:
     Order:
       description: "An order placed in the store. Fields that do not apply, or that\
         \ the token has no scope to read, are omitted. List responses omit items,\
-        \ coupons, discounts, checkoutFields and buyer.billing; fetch the order by\
-        \ id to read them."
+        \ coupons, checkoutFields and buyer.billing; fetch the order by id to read\
+        \ them."
       properties:
         buyer:
           $ref: "#/components/schemas/OrderBuyer"
@@ -238,10 +239,6 @@ components:
           examples:
           - EXECUTED
           type: string
-        discounts:
-          items:
-            $ref: "#/components/schemas/OrderDiscount"
-          type: array
         externalPaymentId:
           description: Payment identifier at the provider.
           examples:
@@ -304,7 +301,7 @@ components:
           - 18.0
           type: number
         totalDiscount:
-          description: Total discount from coupons and automatic discounts.
+          description: Total discount from coupons.
           examples:
           - 2.0
           type: number
@@ -428,25 +425,12 @@ components:
           - Bank transfer
           type: string
       type: object
-    OrderDiscount:
-      properties:
-        discountValue:
-          description: "Amount or percentage, see `fixedValue`."
-          examples:
-          - 15.0
-          type: number
-        fixedValue:
-          description: "`true` for a fixed amount, `false` for a percentage."
-          type: boolean
-        name:
-          examples:
-          - Black Friday
-          type: string
-      type: object
     OrderItem:
       properties:
         effectivePrice:
-          description: Price actually charged per unit.
+          description: "Unit price after a percentage coupon. A fixed-amount coupon\
+            \ is taken once from the order, in `totalDiscount`, and leaves this equal\
+            \ to `unitPrice`."
           examples:
           - 10.0
           type: number
@@ -1322,8 +1306,8 @@ paths:
   /v1/seller/orders:
     get:
       description: "Newest first. Filtering by `email`, `accountIdentifier` or `q`\
-        \ also requires `orders:buyer:read`. List items omit `items`, `coupons`, `discounts`,\
-        \ `checkoutFields` and `buyer.billing`."
+        \ also requires `orders:buyer:read`. List items omit `items`, `coupons`, `checkoutFields`\
+        \ and `buyer.billing`."
       parameters:
       - description: "Exact delivery identifier, case-insensitive. Requires `orders:buyer:read`."
         in: query

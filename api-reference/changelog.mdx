@@ -4,6 +4,15 @@ icon: "history"
 description: "Changes to the Gamecart Seller API and webhooks"
 ---
 
+<Update label="November 2026" description="Order discounts" tags={["API", "Webhooks"]}>
+  ## Orders
+
+  - The order object no longer has `discounts`. The list was always empty, because coupons are the only discount an order can have. They stay in `coupons` and `totalDiscount`.
+  - A fixed-amount coupon now comes off the order total once instead of off each unit. With a fixed-amount coupon, `effectivePrice` equals `unitPrice` and the discount shows only in `totalDiscount`. A percentage coupon still lowers `effectivePrice`.
+
+  Both changes apply to API responses and webhook payloads.
+</Update>
+
 <Update label="September 2026" description="Seller API v1" tags={["API", "Webhooks"]}>
   ## Scopes and limits
 
