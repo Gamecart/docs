@@ -1,0 +1,146 @@
+---
+title: "Connect an AI assistant"
+icon: "bot"
+description: "Let Claude, ChatGPT, Cursor, VS Code or Claude Code manage your store through the hosted MCP server"
+---
+
+The hosted MCP server lets an AI assistant work on your store: check orders, edit products, create coupons and read statistics. You connect once, approve the access in your browser, and the assistant uses the same operations as the Seller API, limited to the permissions you grant.
+
+The server URL is:
+
+```text
+https://mcp.gamecart.gg/mcp
+```
+
+You don't create or paste an API token. The assistant asks for your approval instead, and you can remove it at any time.
+
+## Before you begin
+
+You need:
+
+- A Gamecart store.
+- Permission to manage integrations in that store. Store owners always have it.
+- An AI assistant that supports remote MCP servers over HTTP.
+
+## Add the server to your assistant
+
+Menus change between releases, so use these steps as a guide. In every client, you add a remote or custom MCP server with the URL above, and the client opens your browser to finish the connection.
+
+<Tabs>
+  <Tab title="Claude">
+    1. Open **Settings > Connectors**.
+    2. Click **Add custom connector**.
+    3. Paste `https://mcp.gamecart.gg/mcp` and confirm.
+    4. Click **Connect** and approve the access in your browser.
+  </Tab>
+
+  <Tab title="ChatGPT">
+    1. Open **Settings > Connectors** and turn on developer mode if your plan requires it.
+    2. Create a connector and paste `https://mcp.gamecart.gg/mcp` as the server URL.
+    3. Save it, then approve the access in your browser.
+  </Tab>
+
+  <Tab title="Cursor">
+    1. Open **Settings > MCP**.
+    2. Click **Add new MCP server**.
+    3. Set the type to HTTP and paste `https://mcp.gamecart.gg/mcp`.
+    4. Approve the access in your browser when Cursor prompts you.
+  </Tab>
+
+  <Tab title="VS Code">
+    1. Open the Command Palette and run **MCP: Add Server**.
+    2. Choose **HTTP** and paste `https://mcp.gamecart.gg/mcp`.
+    3. Approve the access in your browser when VS Code prompts you.
+  </Tab>
+
+  <Tab title="Claude Code">
+    Add the server from your terminal:
+
+    ```bash
+    claude mcp add --transport http gamecart https://mcp.gamecart.gg/mcp
+    ```
+
+    Then run `/mcp` inside Claude Code and choose **gamecart** to approve the access in your browser.
+  </Tab>
+</Tabs>
+
+## Approve the access
+
+When the browser opens, Gamecart asks you to approve the connection.
+
+<Steps>
+  <Step title="Sign in">
+    Sign in to the dashboard. If Gamecart asks for a verification code, enter it.
+  </Step>
+
+  <Step title="Choose the store">
+    Pick the store the assistant will work on.
+  </Step>
+
+  <Step title="Choose the access">
+    Pick **Full access** or **Read only**, or adjust the permissions one by one. The assistant can only do what you allow here.
+  </Step>
+
+  <Step title="Authorize">
+    Check the app's domain on the screen, then click **Authorize**.
+  </Step>
+</Steps>
+
+<Warning>
+  Some apps register themselves and show an **Unverified** badge. Only authorize an app if you recognize the domain shown on the screen.
+</Warning>
+
+## One store per connection
+
+Each connection belongs to one store. To use the same assistant on another store, connect again and pick the other store. The new connection replaces the app's connection in the previous store.
+
+## What the assistant can do
+
+The assistant can use the operations of the Seller API that your permissions allow. They cover orders, products, categories, variables, coupons, media, settings, customers, servers, webhooks and statistics.
+
+- Actions that delete or change data in a way you can't undo are marked, so your client asks you to confirm before it runs them.
+- Features your plan doesn't include return an error, the same as in the dashboard.
+- The assistant never runs commands on your game server. The server connector does that.
+
+## Limits
+
+- A store can have up to 10 connections.
+- Each store has an hourly quota of calls, shared by all of its connections.
+
+| Plan | Calls per hour |
+| --- | --- |
+| Free | 100 |
+| Pro | 500 |
+| Enterprise | 2,000 |
+
+When the quota runs out, the assistant gets an error that says when it resets.
+
+## Manage your connections
+
+Open **Integrations > MCP** in the dashboard to see:
+
+- Each connection's app, who connected it, its access and when it was last used.
+- How many calls the store has used this hour.
+- The write activity of each connection.
+
+To remove a connection, click remove next to it. You need permission to manage integrations. The assistant loses access right away.
+
+A connection also stops working when:
+
+- The person who connected it loses the permission to manage integrations, or leaves the store.
+- That person changes their password.
+- It goes 90 days without use.
+
+In those cases, connect again to restore access.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="API tokens" icon="key-round" href="/api-reference/api-tokens">
+    Create tokens for your own backend services.
+  </Card>
+
+  <Card title="API reference" icon="code" href="/api-reference/overview">
+    See the operations the assistant can use.
+  </Card>
+</CardGroup>
