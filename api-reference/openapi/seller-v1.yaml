@@ -1276,7 +1276,8 @@ paths:
       x-gamecart-effect: read
     patch:
       description: Changes a command before the game server pulls it. Only `SCHEDULED`
-        commands can change.
+        commands can change. A field that is omitted or `null` keeps its current value;
+        this edit never clears a field.
       parameters:
       - in: path
         name: id
@@ -1495,7 +1496,8 @@ paths:
     patch:
       description: Only for orders whose delivery identity is a checkout field; other
         orders answer 409. Commands already queued keep the previous identifier until
-        you resend them. Leaves a note authored by the token.
+        you resend them. Leaves a note authored by the token. A `null` identifier
+        is refused like an empty one.
       parameters:
       - in: path
         name: orderId
@@ -1540,7 +1542,8 @@ paths:
     patch:
       description: "Approves a pending order as if the payment was confirmed: delivery\
         \ commands run, e-mails and webhooks are sent. Leaves a note authored by the\
-        \ token. What was delivered cannot be undone."
+        \ token. What was delivered cannot be undone. `processDelivery` omitted or\
+        \ `null` keeps the order's current setting."
       parameters:
       - in: path
         name: orderId
@@ -2280,7 +2283,9 @@ paths:
       - Webhooks
       x-gamecart-effect: destructive
     put:
-      description: "Replaces name, URL, state and events."
+      description: "Replaces name, URL, state and events, so send every field: `enabled`\
+        \ omitted or `null` turns the endpoint off, and `null` in the other fields\
+        \ is refused."
       parameters:
       - in: path
         name: id

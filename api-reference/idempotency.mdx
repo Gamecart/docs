@@ -20,7 +20,7 @@ Use any value up to 255 characters that is unique per operation, such as a UUID 
 
 - The first request with a key runs normally. When it succeeds (`2xx`), the API keeps its status, body, and `Location` header for 24 hours.
 - A later request with the same key, on the same operation and with the same body, gets that response back without running again. It carries `Idempotent-Replayed: true`.
-- The body is compared by content: the order of JSON keys and the spacing do not matter.
+- The body is compared by content: the order of JSON keys, the spacing, and how a number is written (`19.9` or `19.90`) do not matter. An empty object `{}` counts as no body.
 - Keys belong to the API token. Two tokens can use the same key without seeing each other's responses.
 - A request that fails (`4xx` or `5xx`) releases the key, so you can fix the request and retry with the same key.
 
