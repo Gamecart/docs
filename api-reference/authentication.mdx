@@ -42,6 +42,16 @@ Each operation declares the scopes it needs, and a token must have all of them. 
 | `servers:write` | Create and delete servers and regenerate connector tokens. |
 | `webhooks:read` | List webhook endpoints and deliveries, including the payload of a delivery. |
 | `webhooks:write` | Create, edit, and delete endpoints, rotate secrets, send tests, and retry deliveries. |
+| `stats:read` | Read revenue, orders, and best sellers, grouped by day in the store time zone. |
+| `settings:read` | Read the general, social, and checkout settings. |
+| `settings:write` | Change the general, social, and checkout settings, including maintenance mode. |
+| `catalog:read` | List and read products, categories, and variables. |
+| `catalog:write` | Create, edit, duplicate, and delete products, categories, and variables. Setting a product's commands also requires `commands:write`. |
+| `coupons:read` | List and read coupons. |
+| `coupons:write` | Create, edit, and delete coupons. |
+| `media:read` | List the files of the store's media library. |
+| `media:write` | Upload images to the media library. |
+| `customers:read` | List customers and bans. Includes the buyer's name, e-mail, and delivery identifier. |
 
 ### Buyer data
 
@@ -49,10 +59,14 @@ Without `orders:buyer:read`, responses leave out who bought: no `buyer` object o
 
 A queued command is already rendered, so `command` can contain the buyer's in-game name or another identifier. `commands:read` shows it regardless of `orders:buyer:read`.
 
+`customers:read` is buyer data by itself: every customer carries a name, an e-mail, and a delivery identifier. Grant it only to systems that need the buyer list.
+
 ### Scopes that act
 
 <Warning>
   `orders:approve` approves an order as if the payment had been confirmed. The delivery commands run and the `order.payment_approved` webhook goes out. Grant it only to systems that confirm payments on their own.
 </Warning>
+
+A product's delivery commands run on the game server for every purchase, so sending `commands` when you create or edit a product requires `commands:write` as well as `catalog:write`. Without it, the request is refused with `403` and `requiredScope` lists both.
 
 Every approval, cancellation, refund mark, identifier correction, and command resend made with a token leaves a note on the order that names the token. Name each token after the system that uses it so those notes stay readable.

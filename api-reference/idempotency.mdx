@@ -39,6 +39,7 @@ Requests without the header are never refused for idempotency reasons.
 
 Every `POST` that creates something or triggers an effect accepts the header and says so in its description:
 
+- Create a product, a category, a variable, or a coupon, and duplicate a product.
 - Add an order note and resend delivery commands.
 - Retry a queued command.
 - Create a server.
@@ -46,6 +47,7 @@ Every `POST` that creates something or triggers an effect accepts the header and
 
 These `POST` operations do not accept it:
 
+- Upload a media file. A repeated upload only leaves an extra file that nothing uses, and unused files are deleted after a while.
 - Regenerate a connector token and rotate a webhook signing secret. Each call issues a new secret, so retrying after a timeout already gives you a working one.
 - Pull, done, and fail on a server. The command execution protocol confirms each command by its id instead.
 

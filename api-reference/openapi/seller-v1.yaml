@@ -92,12 +92,400 @@ components:
           - true
           type: boolean
       type: object
+    BulkProductUpdateRequest:
+      description: "`productIds` and exactly one of `price`, `compareAtPrice`, `enabled`\
+        \ or `categoryId`. `compareAtPrice: null` removes the struck-through price."
+      properties:
+        categoryId:
+          examples:
+          - 88
+          format: int64
+          type:
+          - integer
+          - "null"
+        compareAtPrice:
+          examples:
+          - 14.99
+          type:
+          - number
+          - "null"
+        enabled:
+          examples:
+          - false
+          type:
+          - boolean
+          - "null"
+        price:
+          examples:
+          - 9.99
+          type:
+          - number
+          - "null"
+        productIds:
+          examples:
+          - - 1201
+            - 1202
+          items:
+            format: int64
+            type: integer
+          maxItems: 10000
+          minItems: 1
+          type: array
+      required:
+      - productIds
+      type: object
+    BulkUpdateResult:
+      properties:
+        updated:
+          description: Products changed. Ids that are not of the store are ignored.
+          examples:
+          - 2
+          format: int32
+          type: integer
+      type: object
+    Category:
+      description: "A category of the store. Categories have at most two levels: a\
+        \ root and its subcategories."
+      properties:
+        alsoShownInCategoryIds:
+          description: Other root categories where this one is also shown.
+          examples:
+          - - 40
+          items:
+            format: int64
+            type: integer
+          type: array
+        description:
+          description: "Plain text, up to 200 characters. Omitted when empty."
+          examples:
+          - Ranks with perks.
+          type: string
+        enabled:
+          description: Disabled categories and their products are not sold.
+          examples:
+          - true
+          type: boolean
+        hidden:
+          description: Hidden categories stay out of the storefront menu but keep
+            selling by link.
+          examples:
+          - false
+          type: boolean
+        id:
+          examples:
+          - 88
+          format: int64
+          type: integer
+        image:
+          $ref: "#/components/schemas/Image"
+          description: Omitted when the category has no image.
+          type: object
+        name:
+          examples:
+          - Ranks
+          type: string
+        order:
+          description: Position among its siblings.
+          examples:
+          - 3
+          format: int32
+          type: integer
+        parentCategoryId:
+          description: Omitted for a root category.
+          examples:
+          - 12
+          format: int64
+          type: integer
+        slug:
+          description: Path segment of the category page.
+          examples:
+          - ranks
+          type: string
+      type: object
+    CheckoutSettings:
+      properties:
+        hideDiscountBox:
+          description: Hides the coupon field at checkout.
+          examples:
+          - false
+          type: boolean
+        minimalOrderValue:
+          description: Smallest cart total accepted. Omitted when there is none.
+          examples:
+          - 5.0
+          type: number
+        rememberCheckoutEnabled:
+          description: The buyer's browser remembers the checkout fields.
+          examples:
+          - true
+          type: boolean
+        requireAddress:
+          description: Checkout asks for the billing address.
+          examples:
+          - false
+          type: boolean
+        requirePhone:
+          description: Checkout asks for a phone number.
+          examples:
+          - false
+          type: boolean
+      type: object
+    CheckoutSettingsPatch:
+      description: "Send only the fields to change. `minimalOrderValue: null` removes\
+        \ the minimum; `null` in the other fields is refused."
+      properties:
+        hideDiscountBox:
+          examples:
+          - false
+          type:
+          - boolean
+          - "null"
+        minimalOrderValue:
+          examples:
+          - 5.0
+          type:
+          - number
+          - "null"
+        rememberCheckoutEnabled:
+          examples:
+          - true
+          type:
+          - boolean
+          - "null"
+        requireAddress:
+          examples:
+          - false
+          type:
+          - boolean
+          - "null"
+        requirePhone:
+          examples:
+          - false
+          type:
+          - boolean
+          - "null"
+      type: object
     CommandTrigger:
       enum:
       - PURCHASE
       - EXPIRATION
       - DISPUTE
       type: string
+    Coupon:
+      description: A discount code buyers enter at checkout.
+      properties:
+        allStore:
+          description: "Applies to the whole store. When `false`, only to the listed\
+            \ categories and products."
+          examples:
+          - true
+          type: boolean
+        allowedCategoryIds:
+          examples:
+          - - 88
+          items:
+            format: int64
+            type: integer
+          type: array
+        allowedProductIds:
+          examples:
+          - - 1201
+          items:
+            format: int64
+            type: integer
+          type: array
+        code:
+          examples:
+          - SAVE10
+          type: string
+        discount:
+          description: "Percent for `PERCENTAGE`, store currency for `AMOUNT`."
+          examples:
+          - 10
+          type: number
+        enabled:
+          examples:
+          - true
+          type: boolean
+        expiresAt:
+          $ref: "#/components/schemas/Instant"
+          description: Omitted when the coupon does not expire.
+          examples:
+          - 2026-12-31T23:59:00Z
+          type: string
+        id:
+          examples:
+          - 52
+          format: int64
+          type: integer
+        maxUses:
+          description: Most orders that can use the coupon. Omitted when unlimited.
+          examples:
+          - 100
+          format: int32
+          type: integer
+        minOrderAmount:
+          description: Smallest cart total the coupon applies to. Omitted when there
+            is none.
+          examples:
+          - 20.0
+          type: number
+        startsAt:
+          $ref: "#/components/schemas/Instant"
+          description: Omitted when the coupon is valid from creation.
+          examples:
+          - 2026-12-01T03:00:00Z
+          type: string
+        type:
+          $ref: "#/components/schemas/CouponType"
+          examples:
+          - PERCENTAGE
+          type: string
+        uses:
+          description: Orders that used or are holding the coupon.
+          examples:
+          - 12
+          format: int32
+          type: integer
+      type: object
+    CouponType:
+      enum:
+      - PERCENTAGE
+      - AMOUNT
+      type: string
+    CreateCategoryRequest:
+      properties:
+        alsoShownInCategoryIds:
+          description: Other root categories where this one is also shown.
+          examples:
+          - - 40
+          items:
+            format: int64
+            type: integer
+          maxItems: 1000
+          type: array
+        description:
+          description: Plain text.
+          examples:
+          - Ranks with perks.
+          maxLength: 200
+          type: string
+        enabled:
+          description: Defaults to `true`.
+          examples:
+          - true
+          type: boolean
+        hidden:
+          description: Defaults to `false`.
+          examples:
+          - false
+          type: boolean
+        imageId:
+          description: A file from the store's media library.
+          examples:
+          - 4521
+          format: int64
+          type: integer
+        name:
+          examples:
+          - Ranks
+          maxLength: 50
+          minLength: 2
+          pattern: \S
+          type: string
+        parentCategoryId:
+          description: A root category of the store. Omit it for a root category.
+          examples:
+          - 12
+          format: int64
+          type: integer
+        slug:
+          description: Generated from the name when omitted.
+          examples:
+          - ranks
+          maxLength: 255
+          type: string
+      required:
+      - name
+      type: object
+    CreateCouponRequest:
+      properties:
+        allStore:
+          description: "Defaults to `false`: the coupon then needs `allowedCategoryIds`\
+            \ or `allowedProductIds`."
+          examples:
+          - true
+          type: boolean
+        allowedCategoryIds:
+          examples:
+          - - 88
+          items:
+            format: int64
+            type: integer
+          maxItems: 1000
+          type: array
+        allowedProductIds:
+          examples:
+          - - 1201
+          items:
+            format: int64
+            type: integer
+          maxItems: 1000
+          type: array
+        code:
+          description: Unique in the store.
+          examples:
+          - SAVE10
+          maxLength: 32
+          minLength: 3
+          pattern: \S
+          type: string
+        discount:
+          description: "Percent (at most 100) for `PERCENTAGE`, store currency for\
+            \ `AMOUNT`."
+          examples:
+          - 10
+          minimum: 0.01
+          type: number
+        enabled:
+          description: Defaults to `true`.
+          examples:
+          - true
+          type: boolean
+        expiresAt:
+          $ref: "#/components/schemas/Instant"
+          description: ISO-8601 instant; an offset such as `-03:00` is accepted.
+          examples:
+          - 2026-12-31T23:59:00Z
+          type: string
+        maxUses:
+          description: Omit it for an unlimited coupon.
+          examples:
+          - 100
+          format: int32
+          minimum: 1
+          type: integer
+        minOrderAmount:
+          examples:
+          - 20.0
+          minimum: 0.0
+          type: number
+        startsAt:
+          $ref: "#/components/schemas/Instant"
+          description: ISO-8601 instant; an offset such as `-03:00` is accepted.
+          examples:
+          - 2026-12-01T03:00:00Z
+          type: string
+        type:
+          $ref: "#/components/schemas/CouponType"
+          examples:
+          - PERCENTAGE
+          type: string
+      required:
+      - code
+      - discount
+      - type
+      type: object
     CreateOrderNoteRequest:
       properties:
         content:
@@ -108,6 +496,87 @@ components:
           type: string
       required:
       - content
+      type: object
+    CreateProductRequest:
+      properties:
+        categoryId:
+          description: A category of the store.
+          examples:
+          - 88
+          format: int64
+          type: integer
+        commands:
+          description: Delivery commands. Sending this field also requires `commands:write`.
+          items:
+            $ref: "#/components/schemas/ProductCommandInput"
+          maxItems: 100
+          type: array
+        compareAtPrice:
+          description: "Struck-through price, greater than `price`. Not allowed with\
+            \ `payWhatYouWant`."
+          examples:
+          - 14.99
+          maximum: 999999.99
+          minimum: 0.01
+          type: number
+        couponsEnabled:
+          description: Coupons apply to this product. Defaults to `true`.
+          examples:
+          - true
+          type: boolean
+        description:
+          description: "Rich text (HTML). Scripts, event handlers and unknown tags\
+            \ are removed; embedded images must come from the store's media library."
+          examples:
+          - <p>Access to the VIP area.</p>
+          type: string
+        durationDays:
+          description: "Days the purchase lasts before the `EXPIRATION` commands run.\
+            \ `0` or omitted: never."
+          examples:
+          - 30
+          format: int32
+          minimum: 0
+          type: integer
+        imageId:
+          description: "A file from the store's media library, from `GET /v1/seller/media`."
+          examples:
+          - 4521
+          format: int64
+          type: integer
+        name:
+          examples:
+          - VIP rank
+          maxLength: 100
+          minLength: 3
+          pattern: \S
+          type: string
+        payWhatYouWant:
+          description: "The buyer chooses the price, with `price` as the floor. Defaults\
+            \ to `false`."
+          examples:
+          - false
+          type: boolean
+        price:
+          description: Price in the store currency.
+          examples:
+          - 9.99
+          maximum: 999999.99
+          minimum: 0.01
+          type: number
+        variableIds:
+          description: "Variables the buyer fills in at checkout, in order."
+          examples:
+          - - 14
+          items:
+            format: int64
+            type: integer
+          maxItems: 100
+          type: array
+      required:
+      - name
+      - price
+      - categoryId
       type: object
     CreateServerRcon:
       properties:
@@ -157,6 +626,157 @@ components:
       - name
       - type
       type: object
+    CreateVariableRequest:
+      properties:
+        description:
+          examples:
+          - Where the kit is delivered.
+          maxLength: 500
+          type: string
+        identifier:
+          description: "Starts with a letter; letters, numbers and underscores. Unique\
+            \ in the store."
+          examples:
+          - server
+          maxLength: 50
+          minLength: 2
+          pattern: "^[a-zA-Z][a-zA-Z0-9_]*$"
+          type: string
+        maxLength:
+          description: "`TEXT` only. `0` or omitted: no limit."
+          examples:
+          - 16
+          format: int32
+          maximum: 10000
+          minimum: 0
+          type: integer
+        name:
+          examples:
+          - Server
+          maxLength: 100
+          minLength: 2
+          pattern: "^[\\p{L}\\p{M}0-9\\s\\-_.,!?()\\[\\]{}:;\"'@#$%&*+=<>/\\\\|~`^]*$"
+          type: string
+        options:
+          description: "Required for `OPTIONS`, refused for the other types."
+          items:
+            $ref: "#/components/schemas/VariableOption"
+          maxItems: 50
+          type: array
+        regex:
+          description: '`TEXT` only.'
+          examples:
+          - "^[A-Za-z0-9_]{3,16}$"
+          maxLength: 1000
+          type: string
+        required:
+          description: Defaults to `false`.
+          examples:
+          - true
+          type: boolean
+        type:
+          $ref: "#/components/schemas/VariableType"
+          examples:
+          - OPTIONS
+          type: string
+      required:
+      - type
+      - name
+      - identifier
+      type: object
+    Customer:
+      description: "A buyer with at least one approved order, grouped by the identity\
+        \ the store delivers to: the delivery identifier when the order has one, the\
+        \ e-mail otherwise."
+      properties:
+        accountIdentifier:
+          description: "Delivery identifier, such as the in-game nickname."
+          examples:
+          - Steve
+          type: string
+        currency:
+          examples:
+          - USD
+          type: string
+        email:
+          examples:
+          - steve@example.com
+          type: string
+        firstOrderAt:
+          $ref: "#/components/schemas/Instant"
+          examples:
+          - 2026-09-25T13:05:00Z
+          type: string
+        identityKey:
+          description: "Normalized identity, the key to look the buyer up."
+          examples:
+          - steve
+          type: string
+        identityType:
+          $ref: "#/components/schemas/CustomerIdentityType"
+          examples:
+          - ACCOUNT_IDENTIFIER
+          type: string
+        name:
+          examples:
+          - Steve Rogers
+          type: string
+        orderCount:
+          description: Approved orders.
+          examples:
+          - 3
+          format: int64
+          type: integer
+        status:
+          $ref: "#/components/schemas/CustomerStatus"
+          description: '`BANNED` buyers cannot check out.'
+          examples:
+          - ACTIVE
+          type: string
+        totalSpent:
+          description: "Sum of the approved orders, in the store currency."
+          examples:
+          - 54.9
+          type: number
+      type: object
+    CustomerBan:
+      description: A buyer identity that cannot check out in the store.
+      properties:
+        accountIdentifier:
+          description: Omitted when unknown.
+          examples:
+          - Steve
+          type: string
+        bannedAt:
+          $ref: "#/components/schemas/Instant"
+          examples:
+          - 2026-10-02T18:40:00Z
+          type: string
+        email:
+          description: Omitted when unknown.
+          examples:
+          - steve@example.com
+          type: string
+        identityKey:
+          examples:
+          - steve@example.com
+          type: string
+        identityType:
+          $ref: "#/components/schemas/CustomerIdentityType"
+          examples:
+          - EMAIL
+          type: string
+      type: object
+    CustomerIdentityType:
+      enum:
+      - EMAIL
+      - ACCOUNT_IDENTIFIER
+      type: string
+    CustomerStatus:
+      enum:
+      - ACTIVE
+      - BANNED
+      type: string
     DeliveryIdentityMode:
       enum:
       - EMAIL
@@ -218,11 +838,177 @@ components:
       - FREE
       - NOWPAYMENTS
       type: string
+    GeneralSettings:
+      properties:
+        currency:
+          description: Store currency. Chosen when the store is created and never
+            changes.
+          examples:
+          - USD
+          type: string
+        description:
+          description: Omitted when empty.
+          examples:
+          - Ranks and kits for the Blocky Realms server.
+          type: string
+        gameType:
+          description: Game of the store. Chosen when the store is created and never
+            changes.
+          examples:
+          - MINECRAFT
+          type: string
+        maintenance:
+          description: "When `true`, buyers see a maintenance page instead of the\
+            \ store."
+          examples:
+          - false
+          type: boolean
+        name:
+          examples:
+          - Blocky Realms
+          type: string
+        timezone:
+          description: "IANA time zone of store e-mails, the storefront and the statistics."
+          examples:
+          - America/Sao_Paulo
+          type: string
+      type: object
+    GeneralSettingsPatch:
+      description: "Send only the fields to change. `description: null` clears it;\
+        \ `null` in the other fields is refused. `currency` and `gameType` cannot\
+        \ change: sending either is refused."
+      properties:
+        currency:
+          description: Read only. Sending it is refused.
+          type:
+          - string
+          - "null"
+        description:
+          examples:
+          - Ranks and kits for the Blocky Realms server.
+          type:
+          - string
+          - "null"
+        gameType:
+          description: Read only. Sending it is refused.
+          type:
+          - string
+          - "null"
+        maintenance:
+          description: '`true` takes the store offline for buyers at once.'
+          examples:
+          - false
+          type:
+          - boolean
+          - "null"
+        name:
+          examples:
+          - Blocky Realms
+          type:
+          - string
+          - "null"
+        timezone:
+          description: IANA time zone.
+          examples:
+          - America/Sao_Paulo
+          type:
+          - string
+          - "null"
+      type: object
+    Image:
+      description: A file from the store's media library.
+      properties:
+        id:
+          description: "Media file id, the value to send as `imageId`."
+          examples:
+          - 4521
+          format: int64
+          type: integer
+        url:
+          description: Public URL of the file.
+          examples:
+          - https://cdn.example.com/stores/9d3c/media/vip.png
+          type: string
+      type: object
     Instant:
       examples:
       - 2022-03-10T16:15:50Z
       format: date-time
       type: string
+    MediaFile:
+      description: A file of the store's media library. Send its `id` as `imageId`
+        on a product or category.
+      properties:
+        contentType:
+          examples:
+          - image/png
+          type: string
+        createdAt:
+          $ref: "#/components/schemas/Instant"
+          examples:
+          - 2026-09-25T13:05:00Z
+          type: string
+        id:
+          examples:
+          - 4521
+          format: int64
+          type: integer
+        inUse:
+          description: "A product, category, description or theme uses the file. A\
+            \ file nobody uses is deleted after a while."
+          examples:
+          - false
+          type: boolean
+        name:
+          description: Name of the uploaded file.
+          examples:
+          - vip.png
+          type: string
+        sizeBytes:
+          examples:
+          - 48213
+          format: int64
+          type: integer
+        url:
+          examples:
+          - https://cdn.example.com/stores/9d3c/media/4f1a.png
+          type: string
+      type: object
+    MediaPage:
+      description: A page of the media library with the storage the store uses.
+      properties:
+        items:
+          items:
+            $ref: "#/components/schemas/MediaFile"
+          type: array
+        page:
+          examples:
+          - 0
+          format: int32
+          type: integer
+        quotaBytes:
+          description: "Storage the plan allows, in bytes. Omitted when unlimited."
+          examples:
+          - 1073741824
+          format: int64
+          type: integer
+        size:
+          examples:
+          - 20
+          format: int32
+          type: integer
+        total:
+          examples:
+          - 37
+          format: int64
+          type: integer
+        usedBytes:
+          description: Bytes used by every file of the store.
+          examples:
+          - 15728640
+          format: int64
+          type: integer
+      type: object
     Order:
       description: "An order placed in the store. Fields that do not apply, or that\
         \ the token has no scope to read, are omitted. List responses omit items,\
@@ -564,6 +1350,63 @@ components:
       - USER
       - API_TOKEN
       type: string
+    PagedResponseDTOPublicCoupon:
+      properties:
+        currentPage:
+          format: int32
+          type: integer
+        items:
+          items:
+            $ref: "#/components/schemas/Coupon"
+          type: array
+        pageSize:
+          format: int32
+          type: integer
+        totalItems:
+          format: int64
+          type: integer
+        totalPages:
+          format: int32
+          type: integer
+      type: object
+    PagedResponseDTOPublicCustomer:
+      properties:
+        currentPage:
+          format: int32
+          type: integer
+        items:
+          items:
+            $ref: "#/components/schemas/Customer"
+          type: array
+        pageSize:
+          format: int32
+          type: integer
+        totalItems:
+          format: int64
+          type: integer
+        totalPages:
+          format: int32
+          type: integer
+      type: object
+    PagedResponseDTOPublicCustomerBan:
+      properties:
+        currentPage:
+          format: int32
+          type: integer
+        items:
+          items:
+            $ref: "#/components/schemas/CustomerBan"
+          type: array
+        pageSize:
+          format: int32
+          type: integer
+        totalItems:
+          format: int64
+          type: integer
+        totalPages:
+          format: int32
+          type: integer
+      type: object
     PagedResponseDTOPublicOrder:
       properties:
         currentPage:
@@ -583,6 +1426,25 @@ components:
           format: int32
           type: integer
       type: object
+    PagedResponseDTOPublicProductSummary:
+      properties:
+        currentPage:
+          format: int32
+          type: integer
+        items:
+          items:
+            $ref: "#/components/schemas/ProductSummary"
+          type: array
+        pageSize:
+          format: int32
+          type: integer
+        totalItems:
+          format: int64
+          type: integer
+        totalPages:
+          format: int32
+          type: integer
+      type: object
     PagedResponseDTOPublicQueuedCommand:
       properties:
         currentPage:
@@ -591,6 +1453,25 @@ components:
         items:
           items:
             $ref: "#/components/schemas/QueuedCommand"
+          type: array
+        pageSize:
+          format: int32
+          type: integer
+        totalItems:
+          format: int64
+          type: integer
+        totalPages:
+          format: int32
+          type: integer
+      type: object
+    PagedResponseDTOPublicVariable:
+      properties:
+        currentPage:
+          format: int32
+          type: integer
+        items:
+          items:
+            $ref: "#/components/schemas/Variable"
           type: array
         pageSize:
           format: int32
@@ -707,6 +1588,217 @@ components:
           examples:
           - about:blank
           type: string
+      type: object
+    Product:
+      description: A product of the store.
+      properties:
+        categoryId:
+          examples:
+          - 88
+          format: int64
+          type: integer
+        commands:
+          items:
+            $ref: "#/components/schemas/ProductCommand"
+          type: array
+        compareAtPrice:
+          description: Struck-through price shown next to `price`. Display only.
+          examples:
+          - 14.99
+          type: number
+        couponsEnabled:
+          description: Coupons apply to this product.
+          examples:
+          - true
+          type: boolean
+        createdAt:
+          $ref: "#/components/schemas/Instant"
+          examples:
+          - 2026-09-25T13:05:00Z
+          type: string
+        description:
+          description: Rich text (HTML). Omitted when empty.
+          examples:
+          - <p>Access to the VIP area.</p>
+          type: string
+        discountPercent:
+          description: "Discount badge derived from `compareAtPrice`, in percent."
+          examples:
+          - 33
+          format: int32
+          type: integer
+        durationDays:
+          description: Days the purchase lasts before the `EXPIRATION` commands run.
+            Omitted when the product does not expire.
+          examples:
+          - 30
+          format: int32
+          type: integer
+        enabled:
+          description: Disabled products are hidden from the storefront.
+          examples:
+          - true
+          type: boolean
+        id:
+          examples:
+          - 1201
+          format: int64
+          type: integer
+        image:
+          $ref: "#/components/schemas/Image"
+          description: Omitted when the product has no image.
+          type: object
+        minPrice:
+          description: Lowest price the buyer can choose. Present only with `payWhatYouWant`.
+          examples:
+          - 5.0
+          type: number
+        name:
+          examples:
+          - VIP rank
+          type: string
+        payWhatYouWant:
+          description: "The buyer chooses the price, starting at `minPrice`."
+          examples:
+          - false
+          type: boolean
+        price:
+          description: "Price in the store currency. With `payWhatYouWant`, the suggested\
+            \ price and the floor."
+          examples:
+          - 9.99
+          type: number
+        updatedAt:
+          $ref: "#/components/schemas/Instant"
+          examples:
+          - 2026-09-26T09:12:00Z
+          type: string
+        variableIds:
+          description: "Variables the buyer fills in at checkout, in order."
+          examples:
+          - - 14
+          items:
+            format: int64
+            type: integer
+          type: array
+      type: object
+    ProductCommand:
+      description: A command the game server runs for each purchase of the product.
+      properties:
+        command:
+          description: "The command, with placeholders such as `{username}`."
+          examples:
+          - "lp user {username} parent add vip"
+          type: string
+        executeOnce:
+          description: "Runs once per order, whatever the quantity."
+          examples:
+          - false
+          type: boolean
+        id:
+          description: Send it back in an edit to keep the same command.
+          examples:
+          - 301
+          format: int64
+          type: integer
+        offlineExecute:
+          description: Runs even when the buyer is offline.
+          examples:
+          - true
+          type: boolean
+        serverId:
+          $ref: "#/components/schemas/UUID"
+          examples:
+          - 0f8fad5b-d9cb-469f-a165-70867728950e
+          type: string
+        trigger:
+          $ref: "#/components/schemas/CommandTrigger"
+          description: "`PURCHASE` runs when the order is approved, `EXPIRATION` when\
+            \ a timed product ends."
+          examples:
+          - PURCHASE
+          type: string
+      type: object
+    ProductCommandInput:
+      description: "A delivery command of the product. In an edit, send `id` to keep\
+        \ an existing command; commands left out of the list are removed."
+      properties:
+        command:
+          description: "The command, with placeholders such as `{username}`."
+          examples:
+          - "lp user {username} parent add vip"
+          maxLength: 2048
+          pattern: \S
+          type: string
+        executeOnce:
+          description: "Runs once per order, whatever the quantity."
+          examples:
+          - false
+          type: boolean
+        id:
+          description: Id of an existing command of this product. Omit it to add a
+            new one.
+          examples:
+          - 301
+          format: int64
+          type: integer
+        offlineExecute:
+          description: Runs even when the buyer is offline.
+          examples:
+          - true
+          type: boolean
+        serverId:
+          $ref: "#/components/schemas/UUID"
+          description: "A server of the store, from `GET /v1/seller/servers`."
+          examples:
+          - 0f8fad5b-d9cb-469f-a165-70867728950e
+          type: string
+        trigger:
+          $ref: "#/components/schemas/CommandTrigger"
+          description: "`PURCHASE` runs when the order is approved, `EXPIRATION` when\
+            \ a timed product ends."
+          examples:
+          - PURCHASE
+          type: string
+      required:
+      - command
+      - trigger
+      - serverId
+      type: object
+    ProductSummary:
+      description: "A product in a list. Get the product for its commands, variables\
+        \ and description."
+      properties:
+        categoryId:
+          examples:
+          - 88
+          format: int64
+          type: integer
+        compareAtPrice:
+          examples:
+          - 14.99
+          type: number
+        enabled:
+          examples:
+          - true
+          type: boolean
+        id:
+          examples:
+          - 1201
+          format: int64
+          type: integer
+        image:
+          $ref: "#/components/schemas/Image"
+          description: Omitted when the product has no image.
+          type: object
+        name:
+          examples:
+          - VIP rank
+          type: string
+        price:
+          examples:
+          - 9.99
+          type: number
       type: object
     PullCommandRequest:
       properties:
@@ -897,6 +1989,199 @@ components:
       - SCRIPT
       - RCON
       type: string
+    SocialSettings:
+      description: Contact and social links shown in the storefront. Each is omitted
+        when empty.
+      properties:
+        contactEmail:
+          examples:
+          - support@example.com
+          type: string
+        discord:
+          examples:
+          - https://discord.gg/blockyrealms
+          type: string
+        facebook:
+          examples:
+          - https://facebook.com/blockyrealms
+          type: string
+        instagram:
+          examples:
+          - https://instagram.com/blockyrealms
+          type: string
+        telegram:
+          examples:
+          - https://t.me/blockyrealms
+          type: string
+        tiktok:
+          examples:
+          - https://tiktok.com/@blockyrealms
+          type: string
+        whatsapp:
+          examples:
+          - +5511999990000
+          type: string
+        x:
+          examples:
+          - https://x.com/blockyrealms
+          type: string
+        youtube:
+          examples:
+          - https://youtube.com/@blockyrealms
+          type: string
+      type: object
+    SocialSettingsPatch:
+      description: Send only the links to change; `null` removes a link. Links must
+        be public `https` addresses.
+      properties:
+        contactEmail:
+          examples:
+          - support@example.com
+          type:
+          - string
+          - "null"
+        discord:
+          examples:
+          - https://discord.gg/blockyrealms
+          type:
+          - string
+          - "null"
+        facebook:
+          examples:
+          - https://facebook.com/blockyrealms
+          type:
+          - string
+          - "null"
+        instagram:
+          examples:
+          - https://instagram.com/blockyrealms
+          type:
+          - string
+          - "null"
+        telegram:
+          examples:
+          - https://t.me/blockyrealms
+          type:
+          - string
+          - "null"
+        tiktok:
+          examples:
+          - https://tiktok.com/@blockyrealms
+          type:
+          - string
+          - "null"
+        whatsapp:
+          examples:
+          - +5511999990000
+          type:
+          - string
+          - "null"
+        x:
+          examples:
+          - https://x.com/blockyrealms
+          type:
+          - string
+          - "null"
+        youtube:
+          examples:
+          - https://youtube.com/@blockyrealms
+          type:
+          - string
+          - "null"
+      type: object
+    Stats:
+      description: "Sales of the store in a period. Days follow the store time zone,\
+        \ daylight saving changes included. Revenue counts approved orders, manual\
+        \ ones included, in the store currency."
+      properties:
+        currency:
+          examples:
+          - USD
+          type: string
+        from:
+          description: First day of the period in the store time zone.
+          examples:
+          - 2026-03-01
+          type: string
+        ordersByGateway:
+          additionalProperties:
+            format: int64
+            type: integer
+          description: "Orders created in the period, by gateway."
+          type: object
+        ordersByStatus:
+          additionalProperties:
+            format: int64
+            type: integer
+          description: "Orders created in the period, by payment status."
+          type: object
+        revenueByDay:
+          description: "One entry per day of the period, days without sales included."
+          items:
+            $ref: "#/components/schemas/StatsDay"
+          type: array
+        timezone:
+          examples:
+          - America/New_York
+          type: string
+        to:
+          description: Last day of the period in the store time zone.
+          examples:
+          - 2026-03-30
+          type: string
+        topProducts:
+          description: "Best sellers by revenue, at most 10."
+          items:
+            $ref: "#/components/schemas/StatsTopProduct"
+          type: array
+        totalOrders:
+          examples:
+          - 84
+          format: int64
+          type: integer
+        totalRevenue:
+          examples:
+          - 1520.5
+          type: number
+      type: object
+    StatsDay:
+      properties:
+        date:
+          examples:
+          - 2026-03-06
+          type: string
+        orders:
+          examples:
+          - 3
+          format: int64
+          type: integer
+        revenue:
+          examples:
+          - 54.9
+          type: number
+      type: object
+    StatsTopProduct:
+      properties:
+        name:
+          examples:
+          - VIP rank
+          type: string
+        productId:
+          description: Omitted when the product no longer exists.
+          examples:
+          - 1201
+          format: int64
+          type: integer
+        revenue:
+          examples:
+          - 320.0
+          type: number
+        units:
+          examples:
+          - 32
+          format: int64
+          type: integer
+      type: object
     Store:
       description: The store the API token belongs to.
       properties:
@@ -965,6 +2250,240 @@ components:
       required:
       - accountIdentifier
       type: object
+    UpdateCategoryRequest:
+      description: "Send only the fields to change. An omitted field keeps its value.\
+        \ `parentCategoryId: null` makes the category a root; `null` also clears `description`\
+        \ and `imageId` and empties `alsoShownInCategoryIds`. `null` in the other\
+        \ fields is refused."
+      properties:
+        alsoShownInCategoryIds:
+          examples:
+          - - 40
+          items:
+            format: int64
+            type: integer
+          type:
+          - array
+          - "null"
+        description:
+          examples:
+          - Ranks with perks.
+          type:
+          - string
+          - "null"
+        enabled:
+          examples:
+          - true
+          type:
+          - boolean
+          - "null"
+        hidden:
+          examples:
+          - false
+          type:
+          - boolean
+          - "null"
+        imageId:
+          examples:
+          - 4521
+          format: int64
+          type:
+          - integer
+          - "null"
+        name:
+          examples:
+          - Ranks
+          type:
+          - string
+          - "null"
+        parentCategoryId:
+          examples:
+          - 12
+          format: int64
+          type:
+          - integer
+          - "null"
+        slug:
+          examples:
+          - ranks
+          type:
+          - string
+          - "null"
+      type: object
+    UpdateCouponRequest:
+      description: "Send only the fields to change. An omitted field keeps its value.\
+        \ `maxUses: null` makes the coupon unlimited; `null` removes `startsAt`, `expiresAt`\
+        \ and `minOrderAmount` and empties the allowed lists. `null` in the other\
+        \ fields is refused."
+      properties:
+        allStore:
+          examples:
+          - true
+          type:
+          - boolean
+          - "null"
+        allowedCategoryIds:
+          examples:
+          - - 88
+          items:
+            format: int64
+            type: integer
+          type:
+          - array
+          - "null"
+        allowedProductIds:
+          examples:
+          - - 1201
+          items:
+            format: int64
+            type: integer
+          type:
+          - array
+          - "null"
+        code:
+          examples:
+          - SAVE10
+          type:
+          - string
+          - "null"
+        discount:
+          examples:
+          - 10
+          type:
+          - number
+          - "null"
+        enabled:
+          description: '`false` stops the coupon at once.'
+          examples:
+          - true
+          type:
+          - boolean
+          - "null"
+        expiresAt:
+          examples:
+          - 2026-12-31T23:59:00Z
+          format: date-time
+          type:
+          - string
+          - "null"
+        maxUses:
+          examples:
+          - 100
+          format: int32
+          type:
+          - integer
+          - "null"
+        minOrderAmount:
+          examples:
+          - 20.0
+          type:
+          - number
+          - "null"
+        startsAt:
+          examples:
+          - 2026-12-01T03:00:00Z
+          format: date-time
+          type:
+          - string
+          - "null"
+        type:
+          enum:
+          - PERCENTAGE
+          - AMOUNT
+          examples:
+          - PERCENTAGE
+          type:
+          - string
+          - object
+          - "null"
+      type: object
+    UpdateProductRequest:
+      description: "Send only the fields to change. An omitted field keeps its value;\
+        \ `null` clears `description`, `compareAtPrice`, `durationDays` and `imageId`,\
+        \ and empties `variableIds` and `commands`. `null` in the other fields is\
+        \ refused. A list replaces the whole list."
+      properties:
+        categoryId:
+          examples:
+          - 88
+          format: int64
+          type:
+          - integer
+          - "null"
+        commands:
+          description: Sending this field also requires `commands:write`.
+          items:
+            $ref: "#/components/schemas/ProductCommandInput"
+          type:
+          - array
+          - "null"
+        compareAtPrice:
+          examples:
+          - 14.99
+          type:
+          - number
+          - "null"
+        couponsEnabled:
+          examples:
+          - true
+          type:
+          - boolean
+          - "null"
+        description:
+          examples:
+          - <p>Access to the VIP area.</p>
+          type:
+          - string
+          - "null"
+        durationDays:
+          examples:
+          - 30
+          format: int32
+          type:
+          - integer
+          - "null"
+        enabled:
+          description: '`false` hides the product from the storefront at once.'
+          examples:
+          - true
+          type:
+          - boolean
+          - "null"
+        imageId:
+          examples:
+          - 4521
+          format: int64
+          type:
+          - integer
+          - "null"
+        name:
+          examples:
+          - VIP rank
+          type:
+          - string
+          - "null"
+        payWhatYouWant:
+          examples:
+          - false
+          type:
+          - boolean
+          - "null"
+        price:
+          examples:
+          - 9.99
+          type:
+          - number
+          - "null"
+        variableIds:
+          examples:
+          - - 14
+          items:
+            format: int64
+            type: integer
+          type:
+          - array
+          - "null"
+      type: object
     UpdateQueuedCommandRequest:
       description: Omitted fields keep their current value.
       properties:
@@ -981,6 +2500,151 @@ components:
           - 2026-09-26T00:00:00Z
           type: string
       type: object
+    UpdateVariableRequest:
+      description: "Send only the fields to change. An omitted field keeps its value;\
+        \ `null` clears `description`, `regex` and `maxLength` and empties `options`.\
+        \ `null` in the other fields is refused. Changing `type` drops the regex or\
+        \ the options the new type does not use."
+      properties:
+        description:
+          examples:
+          - Where the kit is delivered.
+          type:
+          - string
+          - "null"
+        identifier:
+          examples:
+          - server
+          type:
+          - string
+          - "null"
+        maxLength:
+          examples:
+          - 16
+          format: int32
+          type:
+          - integer
+          - "null"
+        name:
+          examples:
+          - Server
+          type:
+          - string
+          - "null"
+        options:
+          items:
+            $ref: "#/components/schemas/VariableOption"
+          type:
+          - array
+          - "null"
+        regex:
+          examples:
+          - "^[A-Za-z0-9_]{3,16}$"
+          type:
+          - string
+          - "null"
+        required:
+          examples:
+          - true
+          type:
+          - boolean
+          - "null"
+        type:
+          enum:
+          - TEXT
+          - OPTIONS
+          examples:
+          - TEXT
+          type:
+          - string
+          - object
+          - "null"
+      type: object
+    Variable:
+      description: "A field the buyer fills in at checkout for the products that use\
+        \ it. Commands read the answer through `{identifier}`."
+      properties:
+        description:
+          description: Omitted when empty.
+          examples:
+          - Where the kit is delivered.
+          type: string
+        id:
+          examples:
+          - 14
+          format: int64
+          type: integer
+        identifier:
+          description: Placeholder name in commands.
+          examples:
+          - server
+          type: string
+        maxLength:
+          description: Longest answer accepted. `TEXT` only; omitted when there is
+            no limit.
+          examples:
+          - 16
+          format: int32
+          type: integer
+        name:
+          description: Label the buyer sees.
+          examples:
+          - Server
+          type: string
+        options:
+          description: '`OPTIONS` only.'
+          items:
+            $ref: "#/components/schemas/VariableOption"
+          type: array
+        regex:
+          description: Pattern the answer must match. `TEXT` only; omitted when none.
+          examples:
+          - "^[A-Za-z0-9_]{3,16}$"
+          type: string
+        required:
+          examples:
+          - true
+          type: boolean
+        type:
+          $ref: "#/components/schemas/VariableType"
+          examples:
+          - OPTIONS
+          type: string
+      type: object
+    VariableOption:
+      description: A choice of an `OPTIONS` variable.
+      properties:
+        addPrice:
+          description: Added to the product price when the buyer picks this option.
+          examples:
+          - 1.5
+          minimum: 0.0
+          type: number
+        name:
+          description: Label the buyer sees.
+          examples:
+          - Survival
+          maxLength: 100
+          minLength: 1
+          pattern: "^[\\p{L}\\p{M}0-9\\s\\-_.,!?()\\[\\]{}:;\"'@#$%&*+=<>/\\\\|~`^]*$"
+          type: string
+        value:
+          description: Value the commands receive. Unique within the variable.
+          examples:
+          - survival
+          maxLength: 255
+          minLength: 1
+          pattern: \S
+          type: string
+      required:
+      - name
+      - value
+      type: object
+    VariableType:
+      enum:
+      - TEXT
+      - OPTIONS
+      type: string
     WebhookDelivery:
       description: "One event sent to one endpoint, with its retry state."
       properties:
@@ -1133,6 +2797,190 @@ info:
   version: 1.0.0
 openapi: 3.1.0
 paths:
+  /v1/seller/categories:
+    get:
+      description: "Every category of the store in one flat list, disabled and hidden\
+        \ ones included. Subcategories carry `parentCategoryId`."
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/Category"
+                type: array
+          description: The categories.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - catalog:read
+      summary: List categories
+      tags:
+      - Categories
+      x-gamecart-effect: read
+    post:
+      description: "Creates a category at the end of its parent, or of the root list.\
+        \ It shows in the storefront at once unless `hidden` or disabled. Counts against\
+        \ the plan's category limit. Accepts `Idempotency-Key`."
+      parameters:
+      - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCategoryRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+          description: The category.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/IdempotencyKeyReused"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+      security:
+      - apiToken:
+        - catalog:write
+      summary: Create a category
+      tags:
+      - Categories
+      x-gamecart-effect: write
+  /v1/seller/categories/{categoryId}:
+    delete:
+      description: Removes the category from the store and the storefront. A category
+        with products or subcategories is refused with `409`; move or delete them
+        first. Cannot be undone.
+      parameters:
+      - in: path
+        name: categoryId
+        required: true
+        schema:
+          format: int64
+          type: integer
+      responses:
+        "204":
+          description: Deleted.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - catalog:write
+      summary: Delete a category
+      tags:
+      - Categories
+      x-gamecart-effect: destructive
+    get:
+      description: Returns one category.
+      parameters:
+      - in: path
+        name: categoryId
+        required: true
+        schema:
+          format: int64
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+          description: The category.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - catalog:read
+      summary: Get a category
+      tags:
+      - Categories
+      x-gamecart-effect: read
+    patch:
+      description: "Changes only the fields sent. `parentCategoryId: null` makes the\
+        \ category a root, and an omitted `parentCategoryId` keeps the parent. `null`\
+        \ also clears `description` and `imageId` and empties `alsoShownInCategoryIds`;\
+        \ `null` in the other fields is refused. Changing `slug` changes the category\
+        \ page address."
+      parameters:
+      - in: path
+        name: categoryId
+        required: true
+        schema:
+          format: int64
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCategoryRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+          description: The category after the change.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - catalog:write
+      summary: Update a category
+      tags:
+      - Categories
+      x-gamecart-effect: write
   /v1/seller/commands:
     get:
       description: Newest first. Use it to follow delivery across servers and orders.
@@ -1363,6 +3211,397 @@ paths:
       tags:
       - Commands
       x-gamecart-effect: destructive
+  /v1/seller/coupons:
+    get:
+      description: "Newest first, disabled and expired coupons included."
+      parameters:
+      - description: "Exact code, case-insensitive."
+        in: query
+        name: code
+        schema:
+          type: string
+      - description: Only enabled (`true`) or disabled (`false`) coupons.
+        in: query
+        name: enabled
+        schema:
+          type: boolean
+      - description: Zero-based page.
+        in: query
+        name: page
+        schema:
+          default: 0
+          format: int32
+          type: integer
+      - description: Search in the code.
+        in: query
+        name: q
+        schema:
+          type: string
+      - description: "Items per page, 1 to 100."
+        in: query
+        name: size
+        schema:
+          default: 20
+          format: int32
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedResponseDTOPublicCoupon"
+          description: A page of coupons.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - coupons:read
+      summary: List coupons
+      tags:
+      - Coupons
+      x-gamecart-effect: read
+    post:
+      description: Creates a coupon that buyers can use at checkout as soon as it
+        is enabled and started. Accepts `Idempotency-Key`.
+      parameters:
+      - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCouponRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Coupon"
+          description: The coupon.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/IdempotencyKeyReused"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+      security:
+      - apiToken:
+        - coupons:write
+      summary: Create a coupon
+      tags:
+      - Coupons
+      x-gamecart-effect: write
+  /v1/seller/coupons/{couponId}:
+    delete:
+      description: Removes the coupon; buyers can no longer use the code. Past orders
+        keep their discount. Cannot be undone; disable the coupon instead to keep
+        it.
+      parameters:
+      - in: path
+        name: couponId
+        required: true
+        schema:
+          format: int64
+          type: integer
+      responses:
+        "204":
+          description: Deleted.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - coupons:write
+      summary: Delete a coupon
+      tags:
+      - Coupons
+      x-gamecart-effect: destructive
+    get:
+      description: Returns one coupon.
+      parameters:
+      - in: path
+        name: couponId
+        required: true
+        schema:
+          format: int64
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Coupon"
+          description: The coupon.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - coupons:read
+      summary: Get a coupon
+      tags:
+      - Coupons
+      x-gamecart-effect: read
+    patch:
+      description: "Changes only the fields sent. `maxUses: null` makes the coupon\
+        \ unlimited; `null` removes `startsAt`, `expiresAt` and `minOrderAmount` and\
+        \ empties the allowed lists; `null` in the other fields is refused. Checkouts\
+        \ already holding the coupon keep it."
+      parameters:
+      - in: path
+        name: couponId
+        required: true
+        schema:
+          format: int64
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCouponRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Coupon"
+          description: The coupon after the change.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - coupons:write
+      summary: Update a coupon
+      tags:
+      - Coupons
+      x-gamecart-effect: write
+  /v1/seller/customers:
+    get:
+      description: "Buyers with approved orders, highest spend first. Exposes buyer\
+        \ data: name, e-mail and delivery identifier."
+      parameters:
+      - description: Zero-based page.
+        in: query
+        name: page
+        schema:
+          default: 0
+          format: int32
+          type: integer
+      - description: "Search in name, e-mail and delivery identifier."
+        in: query
+        name: q
+        schema:
+          type: string
+      - description: "Items per page, 1 to 100."
+        in: query
+        name: size
+        schema:
+          default: 20
+          format: int32
+          type: integer
+      - description: Only active or only banned buyers.
+        in: query
+        name: status
+        schema:
+          $ref: "#/components/schemas/CustomerStatus"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedResponseDTOPublicCustomer"
+          description: A page of customers.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - customers:read
+      summary: List customers
+      tags:
+      - Customers
+      x-gamecart-effect: read
+  /v1/seller/customers/bans:
+    get:
+      description: "Identities that cannot check out in the store, newest first."
+      parameters:
+      - description: Zero-based page.
+        in: query
+        name: page
+        schema:
+          default: 0
+          format: int32
+          type: integer
+      - description: "Search in the banned identity, e-mail and delivery identifier."
+        in: query
+        name: q
+        schema:
+          type: string
+      - description: "Items per page, 1 to 100."
+        in: query
+        name: size
+        schema:
+          default: 20
+          format: int32
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedResponseDTOPublicCustomerBan"
+          description: A page of bans.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - customers:read
+      summary: List bans
+      tags:
+      - Customers
+      x-gamecart-effect: read
+  /v1/seller/media:
+    get:
+      description: "Files of the store's media library, newest first, with the storage\
+        \ the store uses and the plan allows."
+      parameters:
+      - description: Only files in use (`true`) or unused (`false`).
+        in: query
+        name: inUse
+        schema:
+          type: boolean
+      - description: Zero-based page.
+        in: query
+        name: page
+        schema:
+          default: 0
+          format: int32
+          type: integer
+      - description: "Items per page, 1 to 100."
+        in: query
+        name: size
+        schema:
+          default: 20
+          format: int32
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaPage"
+          description: A page of files.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - media:read
+      summary: List media files
+      tags:
+      - Media
+      x-gamecart-effect: read
+    post:
+      description: "Uploads a PNG, JPEG, WebP or ICO image of up to 5 MB as the `file`\
+        \ field of a `multipart/form-data` body. The file counts against the plan's\
+        \ storage at once. Use its `id` as `imageId` on a product or category; a file\
+        \ nothing uses is deleted after a while. Does not accept `Idempotency-Key`:\
+        \ a repeated upload only leaves an unused file."
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              properties:
+                file:
+                  format: binary
+                  type: string
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaFile"
+          description: The uploaded file.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - media:write
+      summary: Upload an image
+      tags:
+      - Media
+      x-gamecart-effect: write
   /v1/seller/orders:
     get:
       description: "Newest first. Filtering by `email`, `accountIdentifier` or `q`\
@@ -1849,6 +4088,297 @@ paths:
       tags:
       - Order notes
       x-gamecart-effect: destructive
+  /v1/seller/products:
+    get:
+      description: "Products in storefront order, disabled ones included. Use it to\
+        \ find a product id by name before reading or editing it. List items omit\
+        \ the description, commands and variables."
+      parameters:
+      - description: Only products of this category.
+        in: query
+        name: categoryId
+        schema:
+          format: int64
+          type: integer
+      - description: Only enabled (`true`) or disabled (`false`) products.
+        in: query
+        name: enabled
+        schema:
+          type: boolean
+      - description: Zero-based page.
+        in: query
+        name: page
+        schema:
+          default: 0
+          format: int32
+          type: integer
+      - description: Search in the product name.
+        in: query
+        name: q
+        schema:
+          type: string
+      - description: "Items per page, 1 to 100."
+        in: query
+        name: size
+        schema:
+          default: 20
+          format: int32
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedResponseDTOPublicProductSummary"
+          description: A page of products.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - catalog:read
+      summary: List products
+      tags:
+      - Products
+      x-gamecart-effect: read
+    post:
+      description: "Creates a product at the end of its category. It is enabled and\
+        \ visible in the storefront at once. Sending `commands` also requires `commands:write`,\
+        \ because the game server runs them on every purchase. Counts against the\
+        \ plan's product limit. Accepts `Idempotency-Key`."
+      parameters:
+      - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+          description: The product.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/IdempotencyKeyReused"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+      security:
+      - apiToken:
+        - catalog:write
+      summary: Create a product
+      tags:
+      - Products
+      x-gamecart-effect: write
+  /v1/seller/products/bulk:
+    patch:
+      description: "Sets one field on several products at once: exactly one of `price`,\
+        \ `compareAtPrice`, `enabled` or `categoryId`. `compareAtPrice: null` removes\
+        \ the struck-through price; `null` in the other fields is refused. Ids that\
+        \ are not of the store are ignored. The storefront shows the change at once."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkProductUpdateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BulkUpdateResult"
+          description: How many products changed.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - catalog:write
+      summary: Update products in bulk
+      tags:
+      - Products
+      x-gamecart-effect: write
+  /v1/seller/products/{productId}:
+    delete:
+      description: Removes the product from the store and the storefront. Past orders
+        keep their items. Cannot be undone; disable the product instead to hide it
+        and keep it.
+      parameters:
+      - in: path
+        name: productId
+        required: true
+        schema:
+          format: int64
+          type: integer
+      responses:
+        "204":
+          description: Deleted.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - catalog:write
+      summary: Delete a product
+      tags:
+      - Products
+      x-gamecart-effect: destructive
+    get:
+      description: "The product with its description, delivery commands, checkout\
+        \ variables and image."
+      parameters:
+      - in: path
+        name: productId
+        required: true
+        schema:
+          format: int64
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+          description: The product.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - catalog:read
+      summary: Get a product
+      tags:
+      - Products
+      x-gamecart-effect: read
+    patch:
+      description: "Changes only the fields sent. `null` clears `description`, `compareAtPrice`,\
+        \ `durationDays` and `imageId`, and empties `variableIds` and `commands`;\
+        \ `null` in the other fields is refused. A list replaces the whole list. Sending\
+        \ `commands` also requires `commands:write`. `enabled: false` hides the product\
+        \ from the storefront at once."
+      parameters:
+      - in: path
+        name: productId
+        required: true
+        schema:
+          format: int64
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProductRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+          description: The product after the change.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - catalog:write
+      summary: Update a product
+      tags:
+      - Products
+      x-gamecart-effect: write
+  /v1/seller/products/{productId}/duplicate:
+    post:
+      description: "Creates a copy in the same category, with the same status, commands,\
+        \ variables and image, at the end of the category. Discord roles are never\
+        \ copied. Counts against the plan's product limit. Accepts `Idempotency-Key`."
+      parameters:
+      - in: path
+        name: productId
+        required: true
+        schema:
+          format: int64
+          type: integer
+      - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+          description: The copy.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/IdempotencyKeyReused"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+      security:
+      - apiToken:
+        - catalog:write
+      summary: Duplicate a product
+      tags:
+      - Products
+      x-gamecart-effect: write
   /v1/seller/servers:
     get:
       description: Every server of the store.
@@ -2147,6 +4677,225 @@ paths:
       tags:
       - Servers
       x-gamecart-effect: destructive
+  /v1/seller/settings/checkout:
+    get:
+      description: What the checkout asks for and the smallest order it accepts.
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutSettings"
+          description: The checkout settings.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - settings:read
+      summary: Get checkout settings
+      tags:
+      - Settings
+      x-gamecart-effect: read
+    patch:
+      description: "Changes only the fields sent. `minimalOrderValue: null` removes\
+        \ the minimum; `null` in the other fields is refused. Applies to the next\
+        \ checkouts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckoutSettingsPatch"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutSettings"
+          description: The checkout settings after the change.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - settings:write
+      summary: Update checkout settings
+      tags:
+      - Settings
+      x-gamecart-effect: write
+  /v1/seller/settings/general:
+    get:
+      description: "Name, description, maintenance mode, time zone, and the currency\
+        \ and game chosen when the store was created."
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneralSettings"
+          description: The general settings.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - settings:read
+      summary: Get general settings
+      tags:
+      - Settings
+      x-gamecart-effect: read
+    patch:
+      description: "Changes only the fields sent. `description: null` clears it; `null`\
+        \ in the other fields is refused. `maintenance: true` takes the store offline\
+        \ for buyers at once. Sending `currency` or `gameType` is refused, because\
+        \ they never change."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeneralSettingsPatch"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneralSettings"
+          description: The general settings after the change.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - settings:write
+      summary: Update general settings
+      tags:
+      - Settings
+      x-gamecart-effect: write
+  /v1/seller/settings/social:
+    get:
+      description: Contact and social links shown in the storefront.
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SocialSettings"
+          description: The social links.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - settings:read
+      summary: Get social links
+      tags:
+      - Settings
+      x-gamecart-effect: read
+    patch:
+      description: Changes only the links sent; `null` removes a link. The storefront
+        shows the change at once.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SocialSettingsPatch"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SocialSettings"
+          description: The social links after the change.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - settings:write
+      summary: Update social links
+      tags:
+      - Settings
+      x-gamecart-effect: write
+  /v1/seller/stats:
+    get:
+      description: "Revenue, orders and best sellers in a period of up to 365 days,\
+        \ grouped by day in the store time zone. Without `from`, the period is the\
+        \ last 30 days; without `to`, it ends now."
+      parameters:
+      - description: "Start, inclusive. ISO-8601 instant; an offset such as `2026-11-01T00:00:00-03:00`\
+          \ is accepted."
+        in: query
+        name: from
+        schema:
+          $ref: "#/components/schemas/Instant"
+      - description: "End, exclusive. ISO-8601 instant."
+        in: query
+        name: to
+        schema:
+          $ref: "#/components/schemas/Instant"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stats"
+          description: The statistics.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - stats:read
+      summary: Get sales statistics
+      tags:
+      - Statistics
+      x-gamecart-effect: read
   /v1/seller/store:
     get:
       description: Returns the store that owns the API token.
@@ -2172,6 +4921,205 @@ paths:
       tags:
       - Store
       x-gamecart-effect: read
+  /v1/seller/variables:
+    get:
+      description: Checkout variables of the store. Link one to a product through
+        the product's `variableIds`.
+      parameters:
+      - description: Zero-based page.
+        in: query
+        name: page
+        schema:
+          default: 0
+          format: int32
+          type: integer
+      - description: Search in the variable name.
+        in: query
+        name: q
+        schema:
+          type: string
+      - description: "Items per page, 1 to 100."
+        in: query
+        name: size
+        schema:
+          default: 20
+          format: int32
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedResponseDTOPublicVariable"
+          description: A page of variables.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - catalog:read
+      summary: List variables
+      tags:
+      - Variables
+      x-gamecart-effect: read
+    post:
+      description: Creates a checkout variable. It asks nothing until a product lists
+        it in `variableIds`. Requires a plan with custom variables. Accepts `Idempotency-Key`.
+      parameters:
+      - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateVariableRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Variable"
+          description: The variable.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/IdempotencyKeyReused"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+      security:
+      - apiToken:
+        - catalog:write
+      summary: Create a variable
+      tags:
+      - Variables
+      x-gamecart-effect: write
+  /v1/seller/variables/{variableId}:
+    delete:
+      description: Removes the variable. A variable that a product still uses is refused
+        with `409`; remove it from the products first. Cannot be undone.
+      parameters:
+      - in: path
+        name: variableId
+        required: true
+        schema:
+          format: int64
+          type: integer
+      responses:
+        "204":
+          description: Deleted.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - catalog:write
+      summary: Delete a variable
+      tags:
+      - Variables
+      x-gamecart-effect: destructive
+    get:
+      description: Returns one variable with its options.
+      parameters:
+      - in: path
+        name: variableId
+        required: true
+        schema:
+          format: int64
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Variable"
+          description: The variable.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - catalog:read
+      summary: Get a variable
+      tags:
+      - Variables
+      x-gamecart-effect: read
+    patch:
+      description: "Changes only the fields sent. `null` clears `description`, `regex`\
+        \ and `maxLength` and empties `options`; `null` in the other fields is refused.\
+        \ `options` replaces the whole list. Products using the variable ask the new\
+        \ version at the next checkout."
+      parameters:
+      - in: path
+        name: variableId
+        required: true
+        schema:
+          format: int64
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateVariableRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Variable"
+          description: The variable after the change.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PlanRequired"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+      - apiToken:
+        - catalog:write
+      summary: Update a variable
+      tags:
+      - Variables
+      x-gamecart-effect: write
   /v1/seller/webhooks:
     get:
       description: Newest first.
@@ -2545,3 +5493,19 @@ tags:
   name: Servers
 - description: Webhook endpoints and their deliveries.
   name: Webhooks
+- description: "The products the store sells, with their commands, variables and image."
+  name: Products
+- description: Categories that group the products in the storefront.
+  name: Categories
+- description: "Fields the buyer fills in at checkout, read by the delivery commands."
+  name: Variables
+- description: Discount codes buyers enter at checkout.
+  name: Coupons
+- description: "The store's image library, used by products, categories and descriptions."
+  name: Media
+- description: "Sales of the store, grouped by day in the store time zone."
+  name: Statistics
+- description: "General, social and checkout settings of the store."
+  name: Settings
+- description: Buyers of the store and the identities banned from checking out.
+  name: Customers
