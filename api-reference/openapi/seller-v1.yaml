@@ -1,4 +1,16 @@
 components:
+  parameters:
+    IdempotencyKey:
+      description: "Any unique value per operation, such as a UUID, up to 255 characters.\
+        \ Repeating the call with the same key and the same body within 24 hours returns\
+        \ the first response with `Idempotent-Replayed: true` instead of running it\
+        \ again. The guarantee is best-effort."
+      in: header
+      name: Idempotency-Key
+      required: false
+      schema:
+        maxLength: 255
+        type: string
   responses:
     BadRequest:
       content:
@@ -20,6 +32,13 @@ components:
             $ref: "#/components/schemas/Problem"
       description: The token lacks a required scope (`INTEGRATION_SCOPE_MISSING`);
         `requiredScope` lists every scope the operation needs.
+    IdempotencyKeyReused:
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+      description: The `Idempotency-Key` was already used with a different operation
+        or body (`IDEMPOTENCY_KEY_REUSED`).
     NotFound:
       content:
         application/problem+json:
@@ -42,6 +61,18 @@ components:
       headers:
         Retry-After:
           description: Seconds until the next accepted call.
+          schema:
+            type: integer
+    ServiceUnavailable:
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+      description: Idempotency cannot be guaranteed right now (`IDEMPOTENCY_UNAVAILABLE`);
+        retry after `Retry-After` seconds.
+      headers:
+        Retry-After:
+          description: Seconds until the next attempt.
           schema:
             type: integer
     Unauthorized:
@@ -246,9 +277,10 @@ components:
           type: string
         gatewayType:
           $ref: "#/components/schemas/GatewayType"
-          description: Payment gateway. `MANUAL` marks an order created by the seller
-            in the dashboard; `FREE` marks a checkout with total 0; `CUSTOM` marks
-            a custom gateway.
+          description: "Payment gateway. `MANUAL` is the gateway with manual payment\
+            \ instructions; `FREE` marks a checkout with total 0; `CUSTOM` marks a\
+            \ custom gateway. An order the seller created in the dashboard is marked\
+            \ by `manual`, not by the gateway."
           examples:
           - STRIPE
           type: string
@@ -256,6 +288,12 @@ components:
           items:
             $ref: "#/components/schemas/OrderItem"
           type: array
+        manual:
+          description: Whether the seller created the order in the dashboard instead
+            of a buyer checking out.
+          examples:
+          - false
+          type: boolean
         manualAdjustment:
           description: Manual adjustment the seller applied to a manual order total.
           examples:
@@ -903,6 +941,12 @@ components:
           examples:
           - https://play.example.com
           type: string
+        timezone:
+          description: IANA time zone of the store. Store e-mails and the storefront
+            show dates in it.
+          examples:
+          - America/Sao_Paulo
+          type: string
       type: object
     UUID:
       format: uuid
@@ -1091,7 +1135,8 @@ openapi: 3.1.0
 paths:
   /v1/seller/commands:
     get:
-      description: Newest first. Filtering by `accountIdentifier` also requires `orders:buyer:read`.
+      description: Newest first. Use it to follow delivery across servers and orders.
+        Filtering by `accountIdentifier` also requires `orders:buyer:read`.
       parameters:
       - description: "Exact delivery identifier, case-insensitive. Requires `orders:buyer:read`."
         in: query
@@ -1162,9 +1207,11 @@ paths:
       summary: List queued commands
       tags:
       - Commands
+      x-gamecart-effect: read
   /v1/seller/commands/{id}:
     delete:
-      description: Only `SCHEDULED` or `FAILED` commands can be deleted.
+      description: "Removes the command from the queue, so it never runs. Only `SCHEDULED`\
+        \ or `FAILED` commands can be deleted. This cannot be undone."
       parameters:
       - in: path
         name: id
@@ -1193,8 +1240,9 @@ paths:
       summary: Delete a command
       tags:
       - Commands
+      x-gamecart-effect: destructive
     get:
-      description: Returns one command of the queue.
+      description: Returns one command of the queue with its current status.
       parameters:
       - in: path
         name: id
@@ -1225,8 +1273,10 @@ paths:
       summary: Get a queued command
       tags:
       - Commands
+      x-gamecart-effect: read
     patch:
-      description: Only `SCHEDULED` commands can change.
+      description: Changes a command before the game server pulls it. Only `SCHEDULED`
+        commands can change.
       parameters:
       - in: path
         name: id
@@ -1267,10 +1317,13 @@ paths:
       summary: Edit a scheduled command
       tags:
       - Commands
+      x-gamecart-effect: write
   /v1/seller/commands/{id}/retry:
     post:
       description: "Replaces the command with a new scheduled copy rendered from the\
-        \ order. The response is the new command, with a new `id`."
+        \ order, so the game server runs it again on its next pull. Use it after fixing\
+        \ what made it fail. The response is the new command, with a new `id`. Accepts\
+        \ `Idempotency-Key`."
       parameters:
       - in: path
         name: id
@@ -1278,6 +1331,7 @@ paths:
         schema:
           format: int64
           type: integer
+      - $ref: "#/components/parameters/IdempotencyKey"
       responses:
         "200":
           content:
@@ -1295,14 +1349,19 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/IdempotencyKeyReused"
         "429":
           $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
       security:
       - apiToken:
         - commands:write
       summary: Retry a command
       tags:
       - Commands
+      x-gamecart-effect: destructive
   /v1/seller/orders:
     get:
       description: "Newest first. Filtering by `email`, `accountIdentifier` or `q`\
@@ -1397,6 +1456,7 @@ paths:
       summary: List orders
       tags:
       - Orders
+      x-gamecart-effect: read
   /v1/seller/orders/{orderId}:
     get:
       description: '`buyer` and `checkoutFields` are present only when the token also
@@ -1430,6 +1490,7 @@ paths:
       summary: Get an order
       tags:
       - Orders
+      x-gamecart-effect: read
   /v1/seller/orders/{orderId}/account-identifier:
     patch:
       description: Only for orders whose delivery identity is a checkout field; other
@@ -1474,11 +1535,12 @@ paths:
       summary: Correct the delivery identifier
       tags:
       - Orders
+      x-gamecart-effect: write
   /v1/seller/orders/{orderId}/approve:
     patch:
       description: "Approves a pending order as if the payment was confirmed: delivery\
         \ commands run, e-mails and webhooks are sent. Leaves a note authored by the\
-        \ token."
+        \ token. What was delivered cannot be undone."
       parameters:
       - in: path
         name: orderId
@@ -1516,9 +1578,11 @@ paths:
       summary: Approve an order
       tags:
       - Orders
+      x-gamecart-effect: destructive
   /v1/seller/orders/{orderId}/cancel:
     patch:
-      description: Cancels a pending order. Leaves a note authored by the token.
+      description: "Cancels a pending order, so the buyer can no longer pay it. Leaves\
+        \ a note authored by the token. This cannot be undone."
       parameters:
       - in: path
         name: orderId
@@ -1550,6 +1614,7 @@ paths:
       summary: Cancel an order
       tags:
       - Orders
+      x-gamecart-effect: destructive
   /v1/seller/orders/{orderId}/commands:
     get:
       description: Every queued command created for the order.
@@ -1584,16 +1649,20 @@ paths:
       summary: List the commands of an order
       tags:
       - Orders
+      x-gamecart-effect: read
   /v1/seller/orders/{orderId}/commands/resend:
     post:
-      description: Replaces the active commands of an approved order with freshly
-        scheduled ones. Leaves a note authored by the token.
+      description: "Replaces the active commands of an approved order with freshly\
+        \ scheduled ones, so the game server delivers them again: if the first delivery\
+        \ already ran, the buyer receives it twice. Leaves a note authored by the\
+        \ token. Accepts `Idempotency-Key`."
       parameters:
       - in: path
         name: orderId
         required: true
         schema:
           type: string
+      - $ref: "#/components/parameters/IdempotencyKey"
       responses:
         "200":
           content:
@@ -1611,18 +1680,24 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/IdempotencyKeyReused"
         "429":
           $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
       security:
       - apiToken:
         - orders:write
       summary: Resend delivery commands
       tags:
       - Orders
+      x-gamecart-effect: destructive
   /v1/seller/orders/{orderId}/mark-refunded:
     patch:
       description: Records that an approved order was refunded. It does not refund
-        at the payment provider. Leaves a note authored by the token.
+        at the payment provider. Leaves a note authored by the token. This cannot
+        be undone.
       parameters:
       - in: path
         name: orderId
@@ -1654,9 +1729,10 @@ paths:
       summary: Mark an order as refunded
       tags:
       - Orders
+      x-gamecart-effect: destructive
   /v1/seller/orders/{orderId}/notes:
     get:
-      description: Oldest first.
+      description: "Oldest first. Notes are internal: the buyer never sees them."
       parameters:
       - in: path
         name: orderId
@@ -1688,14 +1764,17 @@ paths:
       summary: List order notes
       tags:
       - Order notes
+      x-gamecart-effect: read
     post:
-      description: The note is authored by the API token.
+      description: "Adds an internal note to the order, authored by the API token.\
+        \ The buyer never sees it. Accepts `Idempotency-Key`."
       parameters:
       - in: path
         name: orderId
         required: true
         schema:
           type: string
+      - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
         content:
           application/json:
@@ -1719,17 +1798,22 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/IdempotencyKeyReused"
         "429":
           $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
       security:
       - apiToken:
         - orders:write
       summary: Add an order note
       tags:
       - Order notes
+      x-gamecart-effect: write
   /v1/seller/orders/{orderId}/notes/{noteId}:
     delete:
-      description: Deletes a note of the order.
+      description: Deletes a note of the order. This cannot be undone.
       parameters:
       - in: path
         name: noteId
@@ -1761,6 +1845,7 @@ paths:
       summary: Delete an order note
       tags:
       - Order notes
+      x-gamecart-effect: destructive
   /v1/seller/servers:
     get:
       description: Every server of the store.
@@ -1787,10 +1872,13 @@ paths:
       summary: List servers
       tags:
       - Servers
+      x-gamecart-effect: read
     post:
       description: "`PLUGIN` and `SCRIPT` servers get a connector token, returned\
         \ only here. `RCON` servers need the `rcon` target. The server type must be\
-        \ supported by the store game."
+        \ supported by the store game. Accepts `Idempotency-Key`."
+      parameters:
+      - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
         content:
           application/json:
@@ -1814,17 +1902,23 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "409":
           $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/IdempotencyKeyReused"
         "429":
           $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
       security:
       - apiToken:
         - servers:write
       summary: Create a server
       tags:
       - Servers
+      x-gamecart-effect: write
   /v1/seller/servers/{serverId}:
     delete:
-      description: Deletes the server.
+      description: Deletes the server. Commands queued for it are no longer delivered.
+        This cannot be undone.
       parameters:
       - in: path
         name: serverId
@@ -1850,6 +1944,7 @@ paths:
       summary: Delete a server
       tags:
       - Servers
+      x-gamecart-effect: destructive
     get:
       description: Returns one server.
       parameters:
@@ -1881,6 +1976,7 @@ paths:
       summary: Get a server
       tags:
       - Servers
+      x-gamecart-effect: read
   /v1/seller/servers/{serverId}/commands/pull:
     post:
       description: "Claims at most one due command for the server and moves it to\
@@ -1926,6 +2022,7 @@ paths:
       summary: Pull the next command
       tags:
       - Command execution
+      x-gamecart-effect: write
   /v1/seller/servers/{serverId}/commands/{id}/done:
     post:
       description: Moves a `PROCESSING` command of this server to `EXECUTED`. Repeating
@@ -1963,6 +2060,7 @@ paths:
       summary: Report a command as executed
       tags:
       - Command execution
+      x-gamecart-effect: write
   /v1/seller/servers/{serverId}/commands/{id}/fail:
     post:
       description: Moves a `PROCESSING` command of this server to `FAILED` with the
@@ -2008,10 +2106,12 @@ paths:
       summary: Report a command as failed
       tags:
       - Command execution
+      x-gamecart-effect: write
   /v1/seller/servers/{serverId}/refresh-token:
     post:
-      description: The previous token stops working immediately. `RCON` servers have
-        no token.
+      description: "The previous token stops working immediately, and the connector\
+        \ stops delivering until it gets the new token. `RCON` servers have no token.\
+        \ Does not accept `Idempotency-Key`: each call issues a new token."
       parameters:
       - in: path
         name: serverId
@@ -2043,6 +2143,7 @@ paths:
       summary: Regenerate the connector token
       tags:
       - Servers
+      x-gamecart-effect: destructive
   /v1/seller/store:
     get:
       description: Returns the store that owns the API token.
@@ -2067,6 +2168,7 @@ paths:
       summary: Get store details
       tags:
       - Store
+      x-gamecart-effect: read
   /v1/seller/webhooks:
     get:
       description: Newest first.
@@ -2106,9 +2208,12 @@ paths:
       summary: List webhook endpoints
       tags:
       - Webhooks
+      x-gamecart-effect: read
     post:
       description: "The response carries the signing secret, shown only here and on\
-        \ rotation."
+        \ rotation. Accepts `Idempotency-Key`."
+      parameters:
+      - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
         content:
           application/json:
@@ -2132,17 +2237,22 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "409":
           $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/IdempotencyKeyReused"
         "429":
           $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
       security:
       - apiToken:
         - webhooks:write
       summary: Create a webhook endpoint
       tags:
       - Webhooks
+      x-gamecart-effect: write
   /v1/seller/webhooks/{id}:
     delete:
-      description: Deletes the endpoint and its deliveries.
+      description: Deletes the endpoint and its deliveries. This cannot be undone.
       parameters:
       - in: path
         name: id
@@ -2168,6 +2278,7 @@ paths:
       summary: Delete a webhook endpoint
       tags:
       - Webhooks
+      x-gamecart-effect: destructive
     put:
       description: "Replaces name, URL, state and events."
       parameters:
@@ -2207,6 +2318,7 @@ paths:
       summary: Update a webhook endpoint
       tags:
       - Webhooks
+      x-gamecart-effect: write
   /v1/seller/webhooks/{id}/deliveries:
     get:
       description: "Newest first, without payloads."
@@ -2253,6 +2365,7 @@ paths:
       summary: List deliveries
       tags:
       - Webhooks
+      x-gamecart-effect: read
   /v1/seller/webhooks/{id}/deliveries/{deliveryId}:
     get:
       description: Includes the exact payload that was signed and sent.
@@ -2290,9 +2403,12 @@ paths:
       summary: Get a delivery
       tags:
       - Webhooks
+      x-gamecart-effect: read
   /v1/seller/webhooks/{id}/deliveries/{deliveryId}/retry:
     post:
-      description: Queues the delivery again with the same payload and event id.
+      description: "Queues the delivery again with the same payload and event id,\
+        \ so your receiver gets the event again; deduplicate by event id. Accepts\
+        \ `Idempotency-Key`."
       parameters:
       - in: path
         name: deliveryId
@@ -2304,6 +2420,7 @@ paths:
         required: true
         schema:
           $ref: "#/components/schemas/UUID"
+      - $ref: "#/components/parameters/IdempotencyKey"
       responses:
         "202":
           description: Queued.
@@ -2315,17 +2432,24 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/IdempotencyKeyReused"
         "429":
           $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
       security:
       - apiToken:
         - webhooks:write
       summary: Retry a delivery
       tags:
       - Webhooks
+      x-gamecart-effect: write
   /v1/seller/webhooks/{id}/rotate-secret:
     post:
-      description: The previous secret stops signing immediately.
+      description: "The previous secret stops signing immediately: update your receiver\
+        \ with the new one, or it rejects the next deliveries. Does not accept `Idempotency-Key`:\
+        \ each call issues a new secret."
       parameters:
       - in: path
         name: id
@@ -2355,16 +2479,19 @@ paths:
       summary: Rotate the signing secret
       tags:
       - Webhooks
+      x-gamecart-effect: destructive
   /v1/seller/webhooks/{id}/test:
     post:
       description: "Queues a `webhook.test` delivery with a sample order, whatever\
-        \ events the endpoint subscribes to. Disabled endpoints refuse it."
+        \ events the endpoint subscribes to. Disabled endpoints refuse it. Accepts\
+        \ `Idempotency-Key`."
       parameters:
       - in: path
         name: id
         required: true
         schema:
           $ref: "#/components/schemas/UUID"
+      - $ref: "#/components/parameters/IdempotencyKey"
       responses:
         "202":
           content:
@@ -2382,14 +2509,19 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/IdempotencyKeyReused"
         "429":
           $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
       security:
       - apiToken:
         - webhooks:write
       summary: Send a test event
       tags:
       - Webhooks
+      x-gamecart-effect: write
 servers:
 - url: https://api.gamecart.gg
 tags:

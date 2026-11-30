@@ -1,0 +1,56 @@
+---
+title: "Idempotency"
+icon: "repeat"
+description: "Retry creates and actions safely with the Idempotency-Key header"
+---
+
+A request can time out after the API already did the work. Without protection, retrying it creates a second note, a second server, or a second webhook test. Send an `Idempotency-Key` header and a retry returns the first response instead of running again.
+
+```bash
+curl -X POST https://api.gamecart.gg/v1/seller/orders/GC-7K9Q2X/notes \
+  -H "Authorization: Bearer $GAMECART_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: 4f0c2b7e-8a91-4c2d-9f3e-1b6a5d7c8e90" \
+  -d '{"content": "Called the buyer"}'
+```
+
+Use any value up to 255 characters that is unique per operation, such as a UUID generated when you decide to make the call. Reuse it only to retry that same call.
+
+## How it works
+
+- The first request with a key runs normally. When it succeeds (`2xx`), the API keeps its status, body, and `Location` header for 24 hours.
+- A later request with the same key, on the same operation and with the same body, gets that response back without running again. It carries `Idempotent-Replayed: true`.
+- The body is compared by content: the order of JSON keys and the spacing do not matter.
+- Keys belong to the API token. Two tokens can use the same key without seeing each other's responses.
+- A request that fails (`4xx` or `5xx`) releases the key, so you can fix the request and retry with the same key.
+
+## Errors
+
+| Status | Code | What to do |
+| --- | --- | --- |
+| `400` | `IDEMPOTENCY_KEY_INVALID` | The key is empty or longer than 255 characters. |
+| `409` | `IDEMPOTENCY_REQUEST_IN_PROGRESS` | The first request with this key is still running. Wait a moment and retry with the same key. |
+| `422` | `IDEMPOTENCY_KEY_REUSED` | The key was already used with another operation or another body. Generate a new key for a new request. |
+| `503` | `IDEMPOTENCY_UNAVAILABLE` | The API cannot guarantee idempotency right now. Retry after the `Retry-After` header. |
+
+Requests without the header are never refused for idempotency reasons.
+
+## Which operations accept it
+
+Every `POST` that creates something or triggers an effect accepts the header and says so in its description:
+
+- Add an order note and resend delivery commands.
+- Retry a queued command.
+- Create a server.
+- Create a webhook endpoint, send a test event, and retry a delivery.
+
+These `POST` operations do not accept it:
+
+- Regenerate a connector token and rotate a webhook signing secret. Each call issues a new secret, so retrying after a timeout already gives you a working one.
+- Pull, done, and fail on a server. The command execution protocol confirms each command by its id instead.
+
+`PUT`, `PATCH`, and `DELETE` operations ignore the header. Repeating them does not create anything new, although a repeated `DELETE` answers `404` and a repeated action such as approve answers `409`.
+
+## Limits of the guarantee
+
+Idempotency is best-effort. It covers retries within 24 hours of the first success. A response larger than 256 KiB is not kept, so its retry runs again.

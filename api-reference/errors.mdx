@@ -26,7 +26,7 @@ Some problems carry extra members:
 | --- | --- |
 | `errors` | `VALIDATION_ERROR`, with one entry per invalid field: `field`, `code`, and `message`. |
 | `requiredScope` | `INTEGRATION_SCOPE_MISSING`, with every scope the operation needs. |
-| `retryAfterSeconds` | `RATE_LIMIT_ERROR`, with the same value as the `Retry-After` header. |
+| `retryAfterSeconds` | `RATE_LIMIT_ERROR` and `IDEMPOTENCY_UNAVAILABLE`, with the same value as the `Retry-After` header. |
 
 A resource that belongs to another store answers exactly like one that does not exist.
 
@@ -40,6 +40,7 @@ A resource that belongs to another store answers exactly like one that does not 
 | `400` | `GENERIC_ERROR` | The request breaks a rule of the resource, such as editing the identifier of an order whose delivery identity is the e-mail. |
 | `400` | `COMMAND_PULL_INVALID` | The pull or fail body is empty or not valid JSON, or the fail reason is empty. |
 | `400` | `COMMAND_PRESENCE_IDENTIFIER_INVALID` | An online identifier is longer than 255 characters. |
+| `400` | `IDEMPOTENCY_KEY_INVALID` | The `Idempotency-Key` header is empty or longer than 255 characters. |
 | `401` | `INVALID_INTEGRATION_TOKEN` | The token is missing or invalid. |
 | `402` | `PLAN_FEATURE_REQUIRED` | The store's plan does not include API access or webhooks. |
 | `403` | `INTEGRATION_SCOPE_MISSING` | The token lacks a scope the operation needs. |
@@ -56,7 +57,10 @@ A resource that belongs to another store answers exactly like one that does not 
 | `409` | `SERVER_TYPE_NOT_POLLABLE` | The server uses RCON, so it has no connector token and does not pull commands. |
 | `409` | `WEBHOOK_ENDPOINT_DISABLED` | The endpoint is disabled, so it cannot receive a test event. |
 | `409` | `PLAN_LIMIT_EXCEEDED` | The store reached the plan limit for servers or webhook endpoints. |
+| `409` | `IDEMPOTENCY_REQUEST_IN_PROGRESS` | The first request with the same `Idempotency-Key` is still running. |
 | `413` | `COMMAND_PULL_TOO_LARGE` | The pull body is larger than 256 KiB or has more than 4,096 online identifiers. |
+| `422` | `IDEMPOTENCY_KEY_REUSED` | The `Idempotency-Key` was already used with another operation or another body. See [Idempotency](/api-reference/idempotency). |
 | `429` | `RATE_LIMIT_ERROR` | The rate limit for the route was reached. See [Rate limits](/api-reference/rate-limits). |
+| `503` | `IDEMPOTENCY_UNAVAILABLE` | Idempotency cannot be guaranteed right now. Retry after `Retry-After`. |
 
 Retry `429` after `Retry-After`, and `5xx` with backoff. Other `4xx` codes will fail the same way until the request changes.
