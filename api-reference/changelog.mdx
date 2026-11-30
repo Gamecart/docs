@@ -7,8 +7,8 @@ description: "Changes to the Gamecart Seller API and webhooks"
 <Update label="December 2026" description="Catalog, media, statistics, settings, and customers" tags={["API"]}>
   ## New resources
 
-  - Products: list, read, create, edit, duplicate, bulk edit, and delete. Sending `commands` also requires `commands:write`.
-  - Categories, variables, and coupons: list, read, create, edit, and delete.
+  - Products: list, read, create, edit, duplicate, bulk edit, and delete. Sending `commands` or `variableIds` also requires `commands:write`, and a product can be created with `enabled: false`.
+  - Categories, variables, and coupons: list, read, create, edit, and delete. Creating or editing a variable also requires `commands:write`.
   - Media: list the library and upload images.
   - Statistics: revenue, orders, and best sellers, grouped by day in the store time zone.
   - Settings: read and edit the general, social, and checkout settings.
@@ -18,7 +18,7 @@ description: "Changes to the Gamecart Seller API and webhooks"
 
   - New scopes: `stats:read`, `settings:read`, `settings:write`, `catalog:read`, `catalog:write`, `coupons:read`, `coupons:write`, `media:read`, `media:write`, and `customers:read`. See [Authentication](/api-reference/authentication#scopes).
   - `PATCH` edits change only the fields sent, and `null` clears a field that can be empty. See [Editing](/api-reference/overview#editing).
-  - New error codes: `PRODUCT_NOT_FOUND`, `CATEGORY_NOT_FOUND`, `VARIABLE_NOT_FOUND`, and `COUPON_NOT_FOUND` (`404`); `CATEGORY_HAS_PRODUCTS`, `CATEGORY_HAS_SUBCATEGORIES`, `VARIABLE_IN_USE`, and `COUPON_CODE_TAKEN` (`409`).
+  - New error codes: `PRODUCT_NOT_FOUND`, `CATEGORY_NOT_FOUND`, `VARIABLE_NOT_FOUND`, and `COUPON_NOT_FOUND` (`404`); `CATEGORY_HAS_PRODUCTS`, `CATEGORY_HAS_SUBCATEGORIES`, `VARIABLE_IN_USE`, `VARIABLE_IDENTIFIER_TAKEN`, and `COUPON_CODE_TAKEN` (`409`).
 </Update>
 
 <Update label="November 2026" description="Idempotency and operation effects" tags={["API", "Webhooks"]}>

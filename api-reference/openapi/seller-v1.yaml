@@ -100,27 +100,25 @@ components:
           examples:
           - 88
           format: int64
-          type:
-          - integer
-          - "null"
+          type: integer
         compareAtPrice:
           examples:
           - 14.99
+          maximum: 999999.99
+          minimum: 0.01
           type:
           - number
           - "null"
         enabled:
           examples:
           - false
-          type:
-          - boolean
-          - "null"
+          type: boolean
         price:
           examples:
           - 9.99
-          type:
-          - number
-          - "null"
+          maximum: 999999.99
+          minimum: 0.01
+          type: number
         productIds:
           examples:
           - - 1201
@@ -237,33 +235,26 @@ components:
         hideDiscountBox:
           examples:
           - false
-          type:
-          - boolean
-          - "null"
+          type: boolean
         minimalOrderValue:
           examples:
           - 5.0
+          minimum: 0.0
           type:
           - number
           - "null"
         rememberCheckoutEnabled:
           examples:
           - true
-          type:
-          - boolean
-          - "null"
+          type: boolean
         requireAddress:
           examples:
           - false
-          type:
-          - boolean
-          - "null"
+          type: boolean
         requirePhone:
           examples:
           - false
-          type:
-          - boolean
-          - "null"
+          type: boolean
       type: object
     CommandTrigger:
       enum:
@@ -538,6 +529,12 @@ components:
           format: int32
           minimum: 0
           type: integer
+        enabled:
+          description: "`false` creates the product hidden from the storefront, for\
+            \ example until its delivery commands are set. Defaults to `true`."
+          examples:
+          - false
+          type: boolean
         imageId:
           description: "A file from the store's media library, from `GET /v1/seller/media`."
           examples:
@@ -886,6 +883,7 @@ components:
         description:
           examples:
           - Ranks and kits for the Blocky Realms server.
+          maxLength: 255
           type:
           - string
           - "null"
@@ -898,22 +896,17 @@ components:
           description: '`true` takes the store offline for buyers at once.'
           examples:
           - false
-          type:
-          - boolean
-          - "null"
+          type: boolean
         name:
           examples:
           - Blocky Realms
-          type:
-          - string
-          - "null"
+          maxLength: 255
+          type: string
         timezone:
           description: IANA time zone.
           examples:
           - America/Sao_Paulo
-          type:
-          - string
-          - "null"
+          type: string
       type: object
     Image:
       description: A file from the store's media library.
@@ -977,13 +970,18 @@ components:
     MediaPage:
       description: A page of the media library with the storage the store uses.
       properties:
+        currentPage:
+          examples:
+          - 0
+          format: int32
+          type: integer
         items:
           items:
             $ref: "#/components/schemas/MediaFile"
           type: array
-        page:
+        pageSize:
           examples:
-          - 0
+          - 20
           format: int32
           type: integer
         quotaBytes:
@@ -992,15 +990,15 @@ components:
           - 1073741824
           format: int64
           type: integer
-        size:
-          examples:
-          - 20
-          format: int32
-          type: integer
-        total:
+        totalItems:
           examples:
           - 37
           format: int64
+          type: integer
+        totalPages:
+          examples:
+          - 2
+          format: int32
           type: integer
         usedBytes:
           description: Bytes used by every file of the store.
@@ -2037,54 +2035,63 @@ components:
         contactEmail:
           examples:
           - support@example.com
+          maxLength: 255
           type:
           - string
           - "null"
         discord:
           examples:
           - https://discord.gg/blockyrealms
+          maxLength: 255
           type:
           - string
           - "null"
         facebook:
           examples:
           - https://facebook.com/blockyrealms
+          maxLength: 255
           type:
           - string
           - "null"
         instagram:
           examples:
           - https://instagram.com/blockyrealms
+          maxLength: 255
           type:
           - string
           - "null"
         telegram:
           examples:
           - https://t.me/blockyrealms
+          maxLength: 255
           type:
           - string
           - "null"
         tiktok:
           examples:
           - https://tiktok.com/@blockyrealms
+          maxLength: 255
           type:
           - string
           - "null"
         whatsapp:
           examples:
           - +5511999990000
+          maxLength: 255
           type:
           - string
           - "null"
         x:
           examples:
           - https://x.com/blockyrealms
+          maxLength: 255
           type:
           - string
           - "null"
         youtube:
           examples:
           - https://youtube.com/@blockyrealms
+          maxLength: 255
           type:
           - string
           - "null"
@@ -2262,27 +2269,25 @@ components:
           items:
             format: int64
             type: integer
+          maxItems: 1000
           type:
           - array
           - "null"
         description:
           examples:
           - Ranks with perks.
+          maxLength: 200
           type:
           - string
           - "null"
         enabled:
           examples:
           - true
-          type:
-          - boolean
-          - "null"
+          type: boolean
         hidden:
           examples:
           - false
-          type:
-          - boolean
-          - "null"
+          type: boolean
         imageId:
           examples:
           - 4521
@@ -2293,9 +2298,9 @@ components:
         name:
           examples:
           - Ranks
-          type:
-          - string
-          - "null"
+          maxLength: 50
+          minLength: 2
+          type: string
         parentCategoryId:
           examples:
           - 12
@@ -2306,9 +2311,8 @@ components:
         slug:
           examples:
           - ranks
-          type:
-          - string
-          - "null"
+          maxLength: 255
+          type: string
       type: object
     UpdateCouponRequest:
       description: "Send only the fields to change. An omitted field keeps its value.\
@@ -2319,15 +2323,14 @@ components:
         allStore:
           examples:
           - true
-          type:
-          - boolean
-          - "null"
+          type: boolean
         allowedCategoryIds:
           examples:
           - - 88
           items:
             format: int64
             type: integer
+          maxItems: 1000
           type:
           - array
           - "null"
@@ -2337,28 +2340,26 @@ components:
           items:
             format: int64
             type: integer
+          maxItems: 1000
           type:
           - array
           - "null"
         code:
           examples:
           - SAVE10
-          type:
-          - string
-          - "null"
+          maxLength: 32
+          minLength: 3
+          type: string
         discount:
           examples:
           - 10
-          type:
-          - number
-          - "null"
+          minimum: 0.01
+          type: number
         enabled:
           description: '`false` stops the coupon at once.'
           examples:
           - true
-          type:
-          - boolean
-          - "null"
+          type: boolean
         expiresAt:
           examples:
           - 2026-12-31T23:59:00Z
@@ -2370,12 +2371,14 @@ components:
           examples:
           - 100
           format: int32
+          minimum: 1
           type:
           - integer
           - "null"
         minOrderAmount:
           examples:
           - 20.0
+          minimum: 0.0
           type:
           - number
           - "null"
@@ -2395,7 +2398,6 @@ components:
           type:
           - string
           - object
-          - "null"
       type: object
     UpdateProductRequest:
       description: "Send only the fields to change. An omitted field keeps its value;\
@@ -2407,28 +2409,27 @@ components:
           examples:
           - 88
           format: int64
-          type:
-          - integer
-          - "null"
+          type: integer
         commands:
           description: Sending this field also requires `commands:write`.
           items:
             $ref: "#/components/schemas/ProductCommandInput"
+          maxItems: 100
           type:
           - array
           - "null"
         compareAtPrice:
           examples:
           - 14.99
+          maximum: 999999.99
+          minimum: 0.01
           type:
           - number
           - "null"
         couponsEnabled:
           examples:
           - true
-          type:
-          - boolean
-          - "null"
+          type: boolean
         description:
           examples:
           - <p>Access to the VIP area.</p>
@@ -2439,6 +2440,7 @@ components:
           examples:
           - 30
           format: int32
+          minimum: 0
           type:
           - integer
           - "null"
@@ -2446,9 +2448,7 @@ components:
           description: '`false` hides the product from the storefront at once.'
           examples:
           - true
-          type:
-          - boolean
-          - "null"
+          type: boolean
         imageId:
           examples:
           - 4521
@@ -2459,27 +2459,26 @@ components:
         name:
           examples:
           - VIP rank
-          type:
-          - string
-          - "null"
+          maxLength: 100
+          minLength: 3
+          type: string
         payWhatYouWant:
           examples:
           - false
-          type:
-          - boolean
-          - "null"
+          type: boolean
         price:
           examples:
           - 9.99
-          type:
-          - number
-          - "null"
+          maximum: 999999.99
+          minimum: 0.01
+          type: number
         variableIds:
           examples:
           - - 14
           items:
             format: int64
             type: integer
+          maxItems: 100
           type:
           - array
           - "null"
@@ -2509,46 +2508,51 @@ components:
         description:
           examples:
           - Where the kit is delivered.
+          maxLength: 500
           type:
           - string
           - "null"
         identifier:
           examples:
           - server
-          type:
-          - string
-          - "null"
+          maxLength: 50
+          minLength: 2
+          pattern: "^[a-zA-Z][a-zA-Z0-9_]*$"
+          type: string
         maxLength:
           examples:
           - 16
           format: int32
+          maximum: 10000
+          minimum: 0
           type:
           - integer
           - "null"
         name:
           examples:
           - Server
-          type:
-          - string
-          - "null"
+          maxLength: 100
+          minLength: 2
+          pattern: "^[\\p{L}\\p{M}0-9\\s\\-_.,!?()\\[\\]{}:;\"'@#$%&*+=<>/\\\\|~`^]*$"
+          type: string
         options:
           items:
             $ref: "#/components/schemas/VariableOption"
+          maxItems: 50
           type:
           - array
           - "null"
         regex:
           examples:
           - "^[A-Za-z0-9_]{3,16}$"
+          maxLength: 1000
           type:
           - string
           - "null"
         required:
           examples:
           - true
-          type:
-          - boolean
-          - "null"
+          type: boolean
         type:
           enum:
           - TEXT
@@ -2558,7 +2562,6 @@ components:
           type:
           - string
           - object
-          - "null"
       type: object
     Variable:
       description: "A field the buyer fills in at checkout for the products that use\
@@ -4968,8 +4971,10 @@ paths:
       - Variables
       x-gamecart-effect: read
     post:
-      description: Creates a checkout variable. It asks nothing until a product lists
-        it in `variableIds`. Requires a plan with custom variables. Accepts `Idempotency-Key`.
+      description: "Creates a checkout variable. It asks nothing until a product lists\
+        \ it in `variableIds`. The buyer's answer replaces its placeholder in the\
+        \ delivery commands, so this also needs `commands:write`. Requires a plan\
+        \ with custom variables. Accepts `Idempotency-Key`."
       parameters:
       - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
@@ -5004,6 +5009,7 @@ paths:
       security:
       - apiToken:
         - catalog:write
+        - commands:write
       summary: Create a variable
       tags:
       - Variables
@@ -5078,7 +5084,8 @@ paths:
       description: "Changes only the fields sent. `null` clears `description`, `regex`\
         \ and `maxLength` and empties `options`; `null` in the other fields is refused.\
         \ `options` replaces the whole list. Products using the variable ask the new\
-        \ version at the next checkout."
+        \ version at the next checkout, and its answer reaches their delivery commands,\
+        \ so this also needs `commands:write`."
       parameters:
       - in: path
         name: variableId
@@ -5116,6 +5123,7 @@ paths:
       security:
       - apiToken:
         - catalog:write
+        - commands:write
       summary: Update a variable
       tags:
       - Variables

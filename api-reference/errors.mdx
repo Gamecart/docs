@@ -63,6 +63,7 @@ A resource that belongs to another store answers exactly like one that does not 
 | `409` | `CATEGORY_HAS_PRODUCTS` | The category still has products. Move or delete them before deleting it. |
 | `409` | `CATEGORY_HAS_SUBCATEGORIES` | The category still has subcategories. Move or delete them before deleting it. |
 | `409` | `VARIABLE_IN_USE` | A product still uses the variable. Remove it from the products before deleting it. |
+| `409` | `VARIABLE_IDENTIFIER_TAKEN` | Another variable of the store already uses that identifier. |
 | `409` | `COUPON_CODE_TAKEN` | Another coupon of the store already uses that code. |
 | `409` | `PLAN_LIMIT_EXCEEDED` | The store reached the plan limit for servers, webhook endpoints, products, or categories. |
 | `409` | `IDEMPOTENCY_REQUEST_IN_PROGRESS` | The first request with the same `Idempotency-Key` is still running. |

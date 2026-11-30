@@ -36,7 +36,7 @@ Each operation declares the scopes it needs, and a token must have all of them. 
 | `orders:approve` | Approve pending orders. |
 | `orders:cancel` | Cancel pending orders and mark approved orders as refunded. |
 | `commands:read` | List and read the delivery command queue. |
-| `commands:write` | Retry, edit, and delete queued commands. |
+| `commands:write` | Retry, edit, and delete queued commands. With `catalog:write`, set a product's commands and variables, and create or edit variables. |
 | `commands:execute` | Pull commands for a server and report them as done or failed. |
 | `servers:read` | List and read servers, without connector tokens or RCON passwords. |
 | `servers:write` | Create and delete servers and regenerate connector tokens. |
@@ -46,7 +46,7 @@ Each operation declares the scopes it needs, and a token must have all of them. 
 | `settings:read` | Read the general, social, and checkout settings. |
 | `settings:write` | Change the general, social, and checkout settings, including maintenance mode. |
 | `catalog:read` | List and read products, categories, and variables. |
-| `catalog:write` | Create, edit, duplicate, and delete products, categories, and variables. Setting a product's commands also requires `commands:write`. |
+| `catalog:write` | Create, edit, duplicate, and delete products, categories, and variables. Setting a product's commands or variables, and creating or editing a variable, also require `commands:write`. |
 | `coupons:read` | List and read coupons. |
 | `coupons:write` | Create, edit, and delete coupons. |
 | `media:read` | List the files of the store's media library. |
@@ -67,6 +67,6 @@ A queued command is already rendered, so `command` can contain the buyer's in-ga
   `orders:approve` approves an order as if the payment had been confirmed. The delivery commands run and the `order.payment_approved` webhook goes out. Grant it only to systems that confirm payments on their own.
 </Warning>
 
-A product's delivery commands run on the game server for every purchase, so sending `commands` when you create or edit a product requires `commands:write` as well as `catalog:write`. Without it, the request is refused with `403` and `requiredScope` lists both.
+A product's delivery commands run on the game server for every purchase, so sending `commands` when you create or edit a product requires `commands:write` as well as `catalog:write`. The buyer's answer to a variable replaces its placeholder in those commands, so the same applies to sending `variableIds` on a product and to creating or editing a variable. Deleting a variable needs only `catalog:write`, because a variable that a product uses cannot be deleted. Without `commands:write`, the request is refused with `403` and `requiredScope` lists both.
 
 Every approval, cancellation, refund mark, identifier correction, and command resend made with a token leaves a note on the order that names the token. Name each token after the system that uses it so those notes stay readable.
