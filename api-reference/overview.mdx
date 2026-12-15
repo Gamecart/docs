@@ -32,6 +32,33 @@ Requests and responses use JSON with UTF-8 encoding. Send `Content-Type: applica
 
 A field that does not apply, or that your token has no scope to read, is left out of the response instead of being sent as `null`. For example, an order read without `orders:buyer:read` has no `buyer` field, and an order that never used a custom gateway has no `customGateway` field. Write your client so a missing field and a `null` field mean the same thing.
 
+## Editing
+
+`PATCH` operations change only the fields you send:
+
+- An omitted field keeps its value.
+- `null` clears a field that can be empty, such as a product's `compareAtPrice` or a coupon's `expiresAt`. Each operation lists the fields that accept `null`.
+- `null` in a required field, such as a product's `name`, is refused with `400` and an error on that field.
+- A list replaces the whole list. There is no merge by item.
+
+The response is the resource after the change, so you can confirm the result without another read.
+
+Two older edits keep their own rules: on `PATCH /v1/seller/commands/{id}` an omitted or `null` field keeps its value, and `PUT /v1/seller/webhooks/{id}` replaces the endpoint. Their descriptions say so.
+
+An id in a request body that does not belong to the store, such as a `categoryId` or an `imageId`, is a `400` with an error on that field. The API never confirms that the id exists in another store.
+
+## Effect of each operation
+
+Every operation in the endpoint pages declares its effect in the `x-gamecart-effect` extension of the contract, so a tool or an AI agent can decide what it may call without asking first:
+
+| Effect | Meaning |
+| --- | --- |
+| `read` | Changes nothing. Every `GET` is `read`. |
+| `write` | Changes the store, and another call can change it back. |
+| `destructive` | Cannot be undone, or the buyer or the game server already feels it, such as approving an order or resending delivery commands. Every `DELETE` is `destructive`. |
+
+The description of each operation says what the buyer or the game server sees, what cannot be undone, and whether it accepts [`Idempotency-Key`](/api-reference/idempotency).
+
 ## Resources
 
 <CardGroup cols={2}>
@@ -45,7 +72,10 @@ A field that does not apply, or that your token has no scope to read, is left ou
     Problem details and every error code the API can return.
   </Card>
   <Card title="Pagination" icon="list" href="/api-reference/pagination">
-    Page through orders, commands, endpoints, and deliveries.
+    Page through orders, products, coupons, customers, and the other lists.
+  </Card>
+  <Card title="Idempotency" icon="repeat" href="/api-reference/idempotency">
+    Retry creates and actions without running them twice.
   </Card>
   <Card title="Webhooks" icon="radio-tower" href="/webhooks/overview">
     Receive signed order events instead of polling.

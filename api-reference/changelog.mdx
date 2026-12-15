@@ -4,6 +4,38 @@ icon: "history"
 description: "Changes to the Gamecart Seller API and webhooks"
 ---
 
+<Update label="December 2026" description="Catalog, media, statistics, settings, and customers" tags={["API"]}>
+  ## New resources
+
+  - Products: list, read, create, edit, duplicate, bulk edit, and delete. Sending `commands` or `variableIds` also requires `commands:write`, and a product can be created with `enabled: false`.
+  - Categories, variables, and coupons: list, read, create, edit, and delete. Creating or editing a variable also requires `commands:write`.
+  - Media: list the library and upload images.
+  - Statistics: revenue, orders, and best sellers, grouped by day in the store time zone.
+  - Settings: read and edit the general, social, and checkout settings.
+  - Customers: list customers and bans.
+
+  ## Requests
+
+  - New scopes: `stats:read`, `settings:read`, `settings:write`, `catalog:read`, `catalog:write`, `coupons:read`, `coupons:write`, `media:read`, `media:write`, and `customers:read`. See [Authentication](/api-reference/authentication#scopes).
+  - `PATCH` edits change only the fields sent, and `null` clears a field that can be empty. See [Editing](/api-reference/overview#editing).
+  - New error codes: `PRODUCT_NOT_FOUND`, `CATEGORY_NOT_FOUND`, `VARIABLE_NOT_FOUND`, and `COUPON_NOT_FOUND` (`404`); `CATEGORY_HAS_PRODUCTS`, `CATEGORY_HAS_SUBCATEGORIES`, `VARIABLE_IN_USE`, `VARIABLE_IDENTIFIER_TAKEN`, and `COUPON_CODE_TAKEN` (`409`).
+</Update>
+
+<Update label="November 2026" description="Idempotency and operation effects" tags={["API", "Webhooks"]}>
+  ## Requests
+
+  - `POST` operations that create something or trigger an effect accept `Idempotency-Key`. A retry with the same key and body returns the first response with `Idempotent-Replayed: true`. See [Idempotency](/api-reference/idempotency).
+  - New error codes: `IDEMPOTENCY_KEY_INVALID` (`400`), `IDEMPOTENCY_REQUEST_IN_PROGRESS` (`409`), `IDEMPOTENCY_KEY_REUSED` (`422`), and `IDEMPOTENCY_UNAVAILABLE` (`503`).
+  - Every operation declares its effect in `x-gamecart-effect`: `read`, `write`, or `destructive`.
+
+  ## Orders and store
+
+  - The order object has `manual`, `true` for an order the seller created in the dashboard. `gatewayType` `MANUAL` is the gateway with manual payment instructions, not the mark of a seller-created order.
+  - The store object has `timezone`, the IANA time zone that store e-mails and the storefront use.
+
+  `manual` is in webhook payloads too.
+</Update>
+
 <Update label="November 2026" description="Order discounts" tags={["API", "Webhooks"]}>
   ## Orders
 
