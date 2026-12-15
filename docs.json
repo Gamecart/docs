@@ -61,6 +61,12 @@
             ]
           },
           {
+            "group": "AI assistants",
+            "pages": [
+              "mcp/hosted"
+            ]
+          },
+          {
             "group": "Payment gateway guides",
             "hidden": true,
             "searchable": true,
