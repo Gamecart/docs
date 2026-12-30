@@ -194,6 +194,18 @@ components:
           - 12
           format: int64
           type: integer
+        redirectNewTab:
+          description: Whether the storefront opens `redirectUrl` in a new tab. Always
+            `false` without a redirect.
+          examples:
+          - false
+          type: boolean
+        redirectUrl:
+          description: Where opening the category leads instead of its own page. Omitted
+            when the category does not redirect.
+          examples:
+          - https://partner.example.com/vip
+          type: string
         slug:
           description: Path segment of the category page.
           examples:
@@ -390,6 +402,19 @@ components:
           - 12
           format: int64
           type: integer
+        redirectNewTab:
+          description: "Opens `redirectUrl` in a new tab. Defaults to `false`, and\
+            \ is ignored without `redirectUrl`."
+          examples:
+          - false
+          type: boolean
+        redirectUrl:
+          description: A full `http` or `https` link. Opening the category in the
+            storefront leads there instead of its own page.
+          examples:
+          - https://partner.example.com/vip
+          maxLength: 2048
+          type: string
         slug:
           description: Generated from the name when omitted.
           examples:
@@ -2259,9 +2284,9 @@ components:
       type: object
     UpdateCategoryRequest:
       description: "Send only the fields to change. An omitted field keeps its value.\
-        \ `parentCategoryId: null` makes the category a root; `null` also clears `description`\
-        \ and `imageId` and empties `alsoShownInCategoryIds`. `null` in the other\
-        \ fields is refused."
+        \ `parentCategoryId: null` makes the category a root; `null` also clears `description`,\
+        \ `imageId` and `redirectUrl` and empties `alsoShownInCategoryIds`. `null`\
+        \ in the other fields is refused."
       properties:
         alsoShownInCategoryIds:
           examples:
@@ -2307,6 +2332,17 @@ components:
           format: int64
           type:
           - integer
+          - "null"
+        redirectNewTab:
+          examples:
+          - false
+          type: boolean
+        redirectUrl:
+          examples:
+          - https://partner.example.com/vip
+          maxLength: 2048
+          type:
+          - string
           - "null"
         slug:
           examples:
@@ -2789,8 +2825,8 @@ components:
       type: object
   securitySchemes:
     apiToken:
-      description: API token created in the dashboard under Integrations > API. Tokens
-        start with `gci_`.
+      description: API token created in the dashboard under Settings > Integrations
+        > API. Tokens start with `gci_`.
       scheme: bearer
       type: http
 info:
@@ -2831,7 +2867,9 @@ paths:
     post:
       description: "Creates a category at the end of its parent, or of the root list.\
         \ It shows in the storefront at once unless `hidden` or disabled. Counts against\
-        \ the plan's category limit. Accepts `Idempotency-Key`."
+        \ the plan's category limit. With `redirectUrl`, opening it leads to that\
+        \ link instead of its own page, and it cannot be used in `parentCategoryId`\
+        \ or `alsoShownInCategoryIds` of another category. Accepts `Idempotency-Key`."
       parameters:
       - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
@@ -2940,9 +2978,10 @@ paths:
     patch:
       description: "Changes only the fields sent. `parentCategoryId: null` makes the\
         \ category a root, and an omitted `parentCategoryId` keeps the parent. `null`\
-        \ also clears `description` and `imageId` and empties `alsoShownInCategoryIds`;\
+        \ also clears `description`, `imageId` and `redirectUrl` and empties `alsoShownInCategoryIds`;\
         \ `null` in the other fields is refused. Changing `slug` changes the category\
-        \ page address."
+        \ page address. A category that lists others, as their parent or through `alsoShownInCategoryIds`,\
+        \ cannot have a `redirectUrl`, and one that has it cannot list others."
       parameters:
       - in: path
         name: categoryId
@@ -3782,10 +3821,10 @@ paths:
       x-gamecart-effect: write
   /v1/seller/orders/{orderId}/approve:
     patch:
-      description: "Approves a pending order as if the payment was confirmed: delivery\
-        \ commands run, e-mails and webhooks are sent. Leaves a note authored by the\
-        \ token. What was delivered cannot be undone. `processDelivery` omitted or\
-        \ `null` keeps the order's current setting."
+      description: "Approves a pending or cancelled order as if the payment was confirmed:\
+        \ delivery commands run, e-mails and webhooks are sent. Leaves a note authored\
+        \ by the token. What was delivered cannot be undone. `processDelivery` omitted\
+        \ or `null` keeps the order's current setting."
       parameters:
       - in: path
         name: orderId
@@ -3826,8 +3865,9 @@ paths:
       x-gamecart-effect: destructive
   /v1/seller/orders/{orderId}/cancel:
     patch:
-      description: "Cancels a pending order, so the buyer can no longer pay it. Leaves\
-        \ a note authored by the token. This cannot be undone."
+      description: "Cancels a pending order. If a payment the buyer had already started\
+        \ is confirmed later, the order is approved. Leaves a note authored by the\
+        \ token."
       parameters:
       - in: path
         name: orderId
