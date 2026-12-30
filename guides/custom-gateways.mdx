@@ -34,7 +34,7 @@ With a custom gateway, your store can send checkout to a payment provider you co
 
 Custom gateways need the Enterprise plan. A store can have up to 10.
 
-1. Open **Settings > Gateways** and click **Add gateway**.
+1. Open **Settings > Payments** and click **Add gateway**.
 2. On the **Custom gateway** card, click **Create**.
 3. Enter a **Name**. Buyers see it at checkout, along with the optional **Description** and **Icon URL**.
 4. Paste the public HTTPS URL of your service in **Create payment URL**.
@@ -50,7 +50,7 @@ Custom gateways need the Enterprise plan. A store can have up to 10.
 
 To test, enable the gateway, place a checkout order, and check that your service receives a signed `payment.create` request. Then send a callback for that order.
 
-A custom gateway sits in the same list as the other gateways. Drag it to change where it appears at checkout. To replace the secret, edit the gateway and click **Rotate secret**.
+A custom gateway sits in the same list as the other gateways. Drag it to change where it appears at checkout. To replace the secret, click **Configure** on the gateway and then **Rotate secret**.
 
 | Field | Rule |
 | --- | --- |

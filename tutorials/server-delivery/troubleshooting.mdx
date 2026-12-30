@@ -10,7 +10,7 @@ Run a controlled test before you use server delivery for live purchases. Use a d
 
 <Steps>
   <Step title="Confirm the delivery connection">
-    For a plugin or script executor, run `gamecart status` from the server or proxy console. For RCON, check the host and port shown in **Integrations > Servers**.
+    For a plugin or script executor, check that the server shows **Connected** in **Delivery > Servers**. You can also run `gamecart status` from the server or proxy console. For RCON, check the host and port under the server's name.
   </Step>
 
   <Step title="Prepare test data">
@@ -22,7 +22,7 @@ Run a controlled test before you use server delivery for live purchases. Use a d
   </Step>
 
   <Step title="Follow the command">
-    Open **Integrations > Commands** and watch the command status. Click **Refresh** to update the list.
+    Open **Delivery > Commands** and watch the command status. Click **Refresh** to update the list. To find the command, search by command, nickname, or order number, or filter by **Status** and **Server**.
   </Step>
 
   <Step title="Verify the result">
@@ -37,13 +37,13 @@ Run a controlled test before you use server delivery for live purchases. Use a d
 | **Scheduled** | The command is queued for delivery. |
 | **Processing** | The delivery method is handling the command. Wait for a final state before taking manual action. |
 | **Executed** | Gamecart recorded the delivery as complete. Check the server when you need to confirm its effect. |
-| **Failed** | The delivery path could not complete the command. Review the safe status or error shown by Gamecart, then check the target command. |
-| **Uncertain** | An internal RCON delivery could not determine whether the command took effect. Check the server and use operator judgment before you resend it. |
+| **Failed** | The delivery path could not complete the command. Read the reason under the command, then check the target command. |
+| **Uncertain** | An RCON delivery could not determine whether the command took effect. Check the server and use operator judgment before you resend it. |
 
-<Frame caption="Use the Commands page to distinguish queued, failed, and completed delivery attempts.">
+<Frame caption="A failed command shows the reason below it. Resend sends it again.">
   <img
     src="/images/tutorials/server-delivery/command-statuses.png"
-    alt="Command queue with scheduled, failed, and executed statuses highlighted"
+    alt="Commands page with the statuses, the failure reason, and the Resend button highlighted"
   />
 </Frame>
 
@@ -51,15 +51,15 @@ Run a controlled test before you use server delivery for live purchases. Use a d
 
 | Symptom | First check |
 | --- | --- |
-| Executor does not poll | Check the token, HTTPS API URL, and runtime logs. Then run `gamecart reload`. |
+| Server stays on **Not connected yet** or **No contact** | Check the token, HTTPS API URL, and runtime logs. Then run `gamecart reload`. |
 | Executor lost its connection | Wait. It retries on its own and reconnects when Gamecart is reachable again. If it stays disconnected, check the server's network access and run `gamecart status`. |
 | Executor keeps retrying with `401` or `403` | Gamecart is rejecting the server token. Check the token and API URL, then run `gamecart reload`. |
 | Command remains processing | Confirm the executor and callback path before you take manual action. |
-| Command failed | Read the safe status or error shown by Gamecart and verify the target command manually. |
+| Command failed | Read the reason shown under the command in **Delivery > Commands** and verify the target command manually. |
 | RCON is uncertain | Check the server for the command's effect before you resend it. |
 
 <Warning>
-  To send a command again, open its row menu and select **Resend**. Resend creates a new delivery attempt and can repeat a command that already ran. Stop any duplicate executor installations and check the server before you click **Resend command**.
+  To send a command again, click **Resend** on its row. Resend creates a new delivery attempt and can repeat a command that already ran. Stop any duplicate executor installations and check the server before you click **Resend command**.
 </Warning>
 
 <Frame caption="Read and accept the duplicate-delivery risk only after you verify the original attempt.">

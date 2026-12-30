@@ -4,7 +4,7 @@ icon: "/images/icons/games/fivem.png"
 description: "Connect a FiveM server resource to Gamecart command delivery"
 ---
 
-Use this tutorial after you [connect a server](/tutorials/server-delivery/connect-server) with the `SCRIPT` method.
+Use this tutorial after you [connect a server](/tutorials/server-delivery/connect-server) with the **FiveM script** method.
 
 <Warning>
   Tebex is the official monetization partner of FiveM. The [FiveM server manual](https://docs.fivem.net/docs/server-manual/setting-up-a-tebex-store/) states that using any other platform or payment provider is prohibited and violates the Platform License Agreement. Gamecart is an alternative, not the official option. If you sell on a FiveM server through Gamecart, you do so at your own risk.
@@ -14,7 +14,7 @@ Use this tutorial after you [connect a server](/tutorials/server-delivery/connec
 
 The executor is a server-only FiveM resource. It requires Cfx Node 22 and has no client scripts or NUI.
 
-Download the current FiveM resource from [Downloads](https://gamecart.gg/en/downloads). Choose FiveM. **Integrations > Servers** also links to Downloads.
+Download the current FiveM resource from [Downloads](https://gamecart.gg/en/downloads). Choose FiveM. **Delivery > Servers** also links to Downloads, under **How to connect**.
 
 ## Install and configure the executor
 
@@ -32,12 +32,12 @@ module.exports = Object.freeze({
 })
 ```
 
-Copy the server token from **Integrations > Servers**. Keep it secret.
+To copy the server token, open **Delivery > Servers**, open the server's row menu, and select **Show token**. Keep it secret.
 
-<Frame caption="Use the masked token from the FiveM connection assigned to this resource.">
+<Frame caption="Use the token of the FiveM server you are configuring.">
   <img
     src="/images/tutorials/server-delivery/server-token.png"
-    alt="FiveM server connection row with its masked token highlighted"
+    alt="Server token dialog with the Copy token button highlighted"
   />
 </Frame>
 

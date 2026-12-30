@@ -6,9 +6,11 @@ description: "Send a test event and inspect what Gamecart delivered to your endp
 
 ## Send a test event
 
-In **Integrations > Webhooks**, open the endpoint's row menu and select **Send test**. Gamecart queues a `webhook.test` delivery with a sample order and sends it through the same path as real events: same headers, same signature, same retries.
+In **Settings > Integrations**, click **Manage** on the **Webhooks** card. Open the endpoint's row menu and select **Send test**. Gamecart queues a `webhook.test` delivery with a sample order and sends it through the same path as real events: same headers, same signature, same retries.
 
-The endpoint must be enabled. A disabled endpoint refuses the test with `WEBHOOK_ENDPOINT_DISABLED`.
+The window then switches to the **Deliveries** tab, where the test shows up.
+
+The endpoint must be **Active**. While it is **Off**, the dashboard doesn't let you send the test, and the API refuses it with `WEBHOOK_ENDPOINT_DISABLED`.
 
 Use the test to check three things before you go live:
 
@@ -20,21 +22,25 @@ Through the API, call `POST /v1/seller/webhooks/{id}/test` with the `webhooks:wr
 
 ## Review delivery logs
 
-In the endpoint's row menu, select **View deliveries**. The same menu sends a test, edits the endpoint, rotates its secret, and deletes it.
+In the **Webhooks** window, open the **Deliveries** tab. Filter by **Status**, or by **Endpoint** when the store has more than one.
 
-<Frame caption="Every endpoint action lives in its row menu.">
+Each row shows the HTTP status your endpoint returned, the event, the order, and the time. A row without an HTTP status shows **No response**, and one that is still in the queue shows **Sending**.
+
+Click a row to open it. You see how many attempts were made, when the next one is, and the exact body Gamecart signed and sent under **Payload**. If the delivery hasn't succeeded, click **Resend** to queue it again with the same payload and `eventId`.
+
+<Frame caption="A delivery that got a non-2xx answer waits for the next attempt. Resend sends it sooner.">
   <img
-    src="/images/tutorials/webhooks/row-menu.png"
-    alt="Webhooks list with the row menu open and its actions highlighted"
+    src="/images/tutorials/webhooks/deliveries.png"
+    alt="Deliveries tab with a failed delivery open and its HTTP status, attempts, and Resend button highlighted"
   />
 </Frame>
 
-Each entry shows the event, status, attempt count, and latest error. Select **View payload** to read the exact body Gamecart signed and sent, along with the last HTTP status your endpoint returned. Select **Retry** to queue an entry again with the same payload and `eventId`.
+To edit an endpoint, change its secret, or delete it, open its row menu in the **Endpoints** tab.
 
-<Frame caption="A delivery that got a non-2xx answer stays pending until the next retry.">
+<Frame caption="Every endpoint action is in its row menu.">
   <img
-    src="/images/tutorials/webhooks/deliveries.png"
-    alt="Webhook deliveries dialog with the status, attempts, last error, and Retry button highlighted"
+    src="/images/tutorials/webhooks/row-menu.png"
+    alt="Endpoints tab with the row menu open and its actions highlighted"
   />
 </Frame>
 

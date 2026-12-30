@@ -22,42 +22,50 @@ You need:
 
 ## Create a token in the dashboard
 
-1. Open **Integrations > API**.
-2. Click **Create token**.
-3. Enter a **Name** for the system that will use the token, such as `Order sync`. The name shows up on the order notes that the token leaves.
-4. Under **Scopes**, check what the integration needs. Scopes are grouped by resource, with **Read** and **Write** columns. **Orders read** comes checked.
-5. Click **Create token**.
-6. Copy the token from **Save this token now** and store it in your secret manager. Tokens start with `gci_`.
+1. Open **Settings > Integrations**.
+2. Under **Your own system**, click **Manage** on the **API** card.
+3. Click **New token**.
+4. Enter a **Name** for the system that will use the token, such as `Order sync`. The name shows up on the order notes that the token leaves.
+5. Under **Scopes**, check what the integration needs. Each row is a resource, with columns for `read`, `write`, and **Others**. `orders:read` comes checked.
+6. Click **Create token**.
+7. Copy the token from the **Token created** screen, store it in your secret manager, and click **I've saved it**. Tokens start with `gci_`.
 
-The list shows only the token prefix and the scopes grouped by resource, so you can tell tokens apart without exposing them.
+<Frame caption="Each row is a resource. Check only the scopes the integration needs.">
+  <img
+    src="/images/tutorials/api/create-token.png"
+    alt="New token form with the name, the scopes table, and the Create token button highlighted"
+  />
+</Frame>
 
-<Frame caption="After you close the dialog, only the prefix stays visible.">
+The **Tokens** tab shows only the start of each token, its scopes, and when it was last used, so you can tell tokens apart without exposing them. The **Activity** tab lists the write requests that your tokens made in the last 90 days.
+
+<Frame caption="After you leave the Token created screen, only the start of the token stays visible.">
   <img
     src="/images/tutorials/api/token-list.png"
-    alt="API tokens list with the Create token button and the token prefix highlighted"
+    alt="API window with the New token button and the token prefix highlighted"
   />
 </Frame>
 
 ## Choose scopes
 
-Checking a write scope also checks the read scope of the same resource. You can uncheck it, and the dialog warns you, because write scopes never include read access.
+Checking a write scope also checks the read scope of the same resource. You can uncheck it, and the form warns you, because write scopes never include read access.
 
 | If the integration needs to | Check |
 | --- | --- |
-| Sync orders into another system | **Orders read**. Add **Buyer data read** if the other system needs the buyer's name, e-mail, or billing details. |
-| Confirm payments from an outside source | **Orders read** and **Approve orders**. |
-| Add notes or resend delivery | **Orders read** and **Orders write**. |
-| Run delivery commands from your own executor | **Execute commands**. Add **Commands read** to inspect the queue. |
-| Provision game servers | **Servers read** and **Servers write**. |
-| Manage webhooks as code | **Webhooks read** and **Webhooks write**. |
+| Sync orders into another system | `orders:read`. Add `orders:buyer:read` if the other system needs the buyer's name, e-mail, or billing details. |
+| Confirm payments from an outside source | `orders:read` and `orders:approve`. |
+| Add notes or resend delivery | `orders:read` and `orders:write`. |
+| Run delivery commands from your own executor | `commands:execute`. Add `commands:read` to inspect the queue. |
+| Provision game servers | `servers:read` and `servers:write`. |
+| Manage webhooks as code | `webhooks:read` and `webhooks:write`. |
 
 The full list of scopes and what each allows is on [Authentication](/api-reference/authentication#scopes).
 
 ## Regenerate or delete a token
 
-Use **Regenerate token** if a token may have leaked or your secret policy requires a new value. The current value stops working immediately, and Gamecart shows the replacement once. The name and scopes stay the same.
+In the **Tokens** tab, use **Regenerate** if a token may have leaked or your secret policy requires a new value. The current value stops working immediately, and Gamecart shows the replacement once. The name and scopes stay the same.
 
-Use **Delete token** when you retire an integration or no longer trust it. Deletion is permanent, and the token stops working immediately. Notes it left on orders keep its name.
+Use **Delete** when you retire an integration or no longer trust it. Deletion is permanent, and the token stops working immediately. Notes it left on orders keep its name.
 
 ## Use a token from your backend
 
@@ -74,6 +82,6 @@ Never expose the token in storefront JavaScript, public repositories, logs, scre
 
 - Create one token per external system. Each token has its own [rate limit](/api-reference/rate-limits).
 - Name tokens after the system, not a person.
-- Keep scopes minimal, and grant **Approve orders** only to systems that confirm payments.
+- Keep scopes minimal, and grant `orders:approve` only to systems that confirm payments.
 - Regenerate tokens after a team member leaves or when you suspect a leak.
 - Delete unused tokens instead of keeping them as backups.
