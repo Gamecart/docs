@@ -19,22 +19,24 @@ Answer each request quickly. Move slow work to a background job after you accept
 
 ## Add an endpoint in the dashboard
 
-1. Open **Integrations > Webhooks**.
-2. Click **Create endpoint**.
-3. Enter a **Name**, such as `Production order worker`.
-4. Paste your public HTTPS URL in **Endpoint URL**. Gamecart checks the URL before it saves the endpoint.
-5. Under **Events**, pick the events your application needs. **Payment approved** comes checked.
-6. Click **Create endpoint**, then copy the secret from **Save this webhook secret now**. Gamecart shows it only once. Secrets start with `gcwhsec_`.
-7. Open the endpoint's row menu and select **Send test** to confirm that your endpoint receives the event and verifies the signature. See [Testing and delivery logs](/webhooks/testing-and-delivery-logs).
+1. Open **Settings > Integrations**.
+2. Under **Your own system**, click **Manage** on the **Webhooks** card.
+3. Click **New endpoint**.
+4. Enter a **Name**, such as `Production order worker`.
+5. Paste your public HTTPS URL in **URL**. Gamecart checks the URL before it saves the endpoint.
+6. Under **Events**, pick the events your application needs. `order.payment_approved` comes checked.
+7. Click **Create endpoint**.
+8. Copy the **Secret** from the **Endpoint created** screen, then click **I've saved it**. Gamecart shows it only once. Secrets start with `gcwhsec_`.
+9. Open the endpoint's row menu and select **Send test** to confirm that your endpoint receives the event and verifies the signature. See [Testing and delivery logs](/webhooks/testing-and-delivery-logs).
 
 <Frame caption="Choose the HTTPS endpoint and only the events your application uses.">
   <img
     src="/images/tutorials/webhooks/endpoint-form.png"
-    alt="Create webhook endpoint dialog with the endpoint URL, events, enabled switch, and Create endpoint button highlighted"
+    alt="New endpoint form with the URL, events, Active switch, and Create endpoint button highlighted"
   />
 </Frame>
 
-Turn off **Enabled** to pause deliveries to an endpoint without deleting it.
+To pause deliveries without deleting the endpoint, open its row menu, select **Edit**, and turn off **Active**.
 
 You can also manage endpoints through the API with the `webhooks:read` and `webhooks:write` scopes. The endpoint pages under **API reference** list every operation.
 

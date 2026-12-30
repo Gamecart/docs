@@ -11,20 +11,19 @@ You need the Pro plan and access to your domain's DNS settings.
 ## Add the domain in the dashboard
 
 1. Open **Settings > Domain**.
-2. Turn on **Custom domain**.
-3. Enter the hostname, such as `store.example.com`. Leave out `https://`, paths, and trailing slashes.
-4. Click **Save**.
+2. On the **Use your own domain** card, enter the hostname, such as `store.example.com`. Leave out `https://`, paths, and trailing slashes.
+3. Click **Continue**.
 
-<Frame caption="Turn on the custom domain, enter the hostname, and save.">
+<Frame caption="Enter the hostname you own and continue.">
   <img
     src="/images/tutorials/custom-domain/custom-domain-form.png"
-    alt="Domain settings with the custom domain switch, hostname field, and Save button highlighted"
+    alt="Use your own domain card with the hostname field and the Continue button highlighted"
   />
 </Frame>
 
 ## Create the DNS records
 
-After you save, the dashboard shows two records. Create both at your DNS provider, copying the values with the copy buttons.
+The card then shows two records. Create both at your DNS provider. Copy each **Name** and **Value** with the button next to it.
 
 | Type | Name | Value | What it does |
 | --- | --- | --- | --- |
@@ -34,7 +33,7 @@ After you save, the dashboard shows two records. Create both at your DNS provide
 <Frame caption="Copy both records exactly as the dashboard shows them.">
   <img
     src="/images/tutorials/custom-domain/dns-records.png"
-    alt="DNS records table with the CNAME and TXT records and their copy buttons highlighted"
+    alt="CNAME and TXT record cards with their names, values, and copy buttons highlighted"
   />
 </Frame>
 
@@ -48,23 +47,20 @@ To use the bare domain, such as `example.com`, your DNS provider must support CN
 
 ## Wait for activation
 
-The dashboard checks the records every 15 seconds while the page is open, and Gamecart keeps checking in the background. The **Status** column turns **Confirmed** for each record as it is found.
+The dashboard checks the records every 15 seconds while the page is open, and Gamecart keeps checking in the background. The badge on each record changes from **Waiting** to **Confirmed** when Gamecart finds it.
 
-<Frame caption="While the domain is pending, the records stay on screen with their status.">
+<Frame caption="Each record has its own badge. Check again runs the check without waiting.">
   <img
     src="/images/tutorials/custom-domain/domain-pending.png"
-    alt="Domain settings with the Pending status, the Re-check button, and the DNS records highlighted"
+    alt="Domain card with the Waiting badge of each DNS record and the Check again button highlighted"
   />
 </Frame>
 
-| Status | Meaning |
-| --- | --- |
-| **Pending** | Gamecart hasn't found the `TXT` record yet. |
-| **Validating** | Ownership is confirmed, and Gamecart is setting up routing and HTTPS. |
-| **Active** | The storefront answers at your domain over HTTPS. The dashboard shows the date it went live. |
-| **Failed** | Setup stopped. Fix the records, then click **Re-check**. |
+DNS changes can take a while to spread. Click **Check again** to check without waiting. Until Gamecart confirms the domain, your store stays on its `gamecart.shop` address.
 
-DNS changes can take a while to spread. Click **Re-check** to check again without waiting.
+When setup finishes, the top of the page shows your domain with a **Live** badge and the date it went active. The storefront answers at your domain over HTTPS.
+
+If the card shows **The check failed. Review the records and try again**, fix the records and click **Check again**.
 
 ## If the domain doesn't activate
 
@@ -77,6 +73,12 @@ DNS changes can take a while to spread. Click **Re-check** to check again withou
   Don't delete DNS records you don't recognize until you know what they do. They may serve another site, your email, or another integration.
 </Warning>
 
+## Change the domain
+
+Click **Change** next to **Your domain**, enter the new hostname, and click **Continue**. Your store goes back to its `gamecart.shop` address until the new domain is confirmed.
+
+To see the records of an active domain again, click **View records**.
+
 ## Remove the domain
 
-Turn off **Custom domain** and click **Save**, then confirm with **Remove domain**. The storefront stays available at its `gamecart.shop` address. To use the domain again later, you add it and create the records again.
+Click **Remove domain** at the top of the card, then confirm with **Remove domain**. The storefront stays available at its `gamecart.shop` address. To use the domain again later, you add it and create the records again.

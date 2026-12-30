@@ -16,8 +16,8 @@ Make sure you have:
 
 ## Create the connection
 
-1. Open **Integrations > Servers** and click **Create Server**.
-2. Under **Delivery method**, choose **Plugin**, **Script**, or **RCON**. The list only shows the methods your store's game supports.
+1. Open **Delivery > Servers** and click **Create server**.
+2. Under **Delivery method**, choose how purchases reach the server: **Plugin**, **FiveM script**, or **RCON**. You only see the methods your store's game supports. When there is only one, it is already filled in.
 3. Enter a **Name** you will recognize, such as `Survival`.
 4. Click **Create server**.
 
@@ -30,16 +30,28 @@ Make sure you have:
 
 ## Copy the token
 
-Plugin and Script servers use a connection token. The dashboard shows it right after you create the server, and it stays available in **Integrations > Servers**: click **Copy token** on the server's row whenever you configure the executor. RCON servers don't have a token.
+Plugin and FiveM script servers use a connection token. The dashboard shows it right after you create the server. To see it again, open the server's row menu in **Delivery > Servers** and select **Show token**, then click **Copy token**. RCON servers don't have a token.
 
 Never include the token in screenshots, logs, repositories, or support messages.
 
-<Frame caption="The list masks each token. Copy token copies the full value for that server.">
+<Frame caption="The token opens in its own window. Copy token copies the full value.">
   <img
     src="/images/tutorials/server-delivery/server-token.png"
-    alt="Server table with a masked connection token and its controls highlighted"
+    alt="Server token dialog with the Copy token button highlighted"
   />
 </Frame>
+
+## Check the connection
+
+Each server in the list shows a connection state. Plugin and FiveM script servers have three:
+
+| State | Meaning |
+| --- | --- |
+| **Connected** | The executor contacted Gamecart in the last 15 minutes. |
+| **No contact** | The executor stopped contacting Gamecart. Click **Resolve** to open the connection steps. |
+| **Not connected yet** | No executor has used this token. Click **How to connect** to open the steps. |
+
+Under the name, the list shows the last contact and how many commands are waiting. Gamecart connects to RCON servers only when there is a command to send, so they show when the last command was sent.
 
 ## Use one installation per token
 
@@ -47,7 +59,11 @@ Run only one executor installation for each server token. If two installations u
 
 ## Rotate safely
 
-Before you rotate a token, stop the executor. Replace the token in its configuration, then reload or restart it.
+1. Stop the executor.
+2. In the server's row menu, select **Regenerate token** and confirm with **Regenerate**. The old token stops working immediately.
+3. Replace the token in the executor's configuration, then reload or restart it.
+
+The server shows **Not connected yet** until the executor uses the new token.
 
 ## Next step
 

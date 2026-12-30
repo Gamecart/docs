@@ -34,7 +34,7 @@ With a custom gateway, your store can send checkout to a payment provider you co
 
 Custom gateways need the Enterprise plan. A store can have up to 10.
 
-1. Open **Settings > Gateways** and click **Add gateway**.
+1. Open **Settings > Payments** and click **Add gateway**.
 2. On the **Custom gateway** card, click **Create**.
 3. Enter a **Name**. Buyers see it at checkout, along with the optional **Description** and **Icon URL**.
 4. Paste the public HTTPS URL of your service in **Create payment URL**.
@@ -50,7 +50,7 @@ Custom gateways need the Enterprise plan. A store can have up to 10.
 
 To test, enable the gateway, place a checkout order, and check that your service receives a signed `payment.create` request. Then send a callback for that order.
 
-A custom gateway sits in the same list as the other gateways. Drag it to change where it appears at checkout. To replace the secret, edit the gateway and click **Rotate secret**.
+A custom gateway sits in the same list as the other gateways. Drag it to change where it appears at checkout. To replace the secret, click **Configure** on the gateway and then **Rotate secret**.
 
 | Field | Rule |
 | --- | --- |
@@ -68,6 +68,7 @@ When a buyer selects a custom gateway, checkout uses the public storefront check
 ```http
 POST /v1/stores/checkout
 Content-Type: application/json
+X-Store-Id: 7e4d76f4-55f9-4fbf-b0da-43fb1b13a914
 ```
 
 Relevant request fields:
@@ -78,7 +79,9 @@ Relevant request fields:
   "customGatewayId": "3f173d60-2174-4e56-94ff-4fa3a4fd20a4",
   "email": "alex@example.com",
   "name": "Alex Player",
-  "accountIdentifierValue": "AlexInGame",
+  "checkoutFields": {
+    "identifier": "AlexInGame"
+  },
   "successUrl": "https://store.example.com/success",
   "cancelUrl": "https://store.example.com/cancel",
   "cart": {
@@ -168,7 +171,7 @@ Rules:
 - `paymentUrl` must be an absolute public HTTPS URL.
 - `externalPaymentId` is optional and must be at most `255` characters.
 - Gamecart does not follow redirects from your payment creation URL.
-- If your service cannot create the payment, Gamecart cancels the pending order and releases its coupon reservations.
+- If your service cannot create the payment, the order stays pending so the buyer can try again with the same cart. If nobody tries again within 35 minutes of the order, Gamecart cancels it and releases its coupon reservations.
 
 ## Your callback to Gamecart
 

@@ -10,7 +10,7 @@ Product commands tell Gamecart what to send to a server integration after a purc
 
 <Steps>
   <Step title="Open the product">
-    Open **Your store > Products**. Create a product, or open the row menu of an existing one and select **Edit**.
+    Open **Catalog > Products**. Create a product, or open the row menu of an existing one and select **Edit**.
   </Step>
 
   <Step title="Add a command">
@@ -18,7 +18,7 @@ Product commands tell Gamecart what to send to a server integration after a purc
   </Step>
 
   <Step title="Choose when it runs">
-    Select **On Purchase**, **On Expiration**, or **On Dispute**, based on when the command should run.
+    Select **On purchase**, **On expiration**, or **On dispute**, based on when the command should run.
   </Step>
 
   <Step title="Select the target server">
@@ -34,7 +34,7 @@ Product commands tell Gamecart what to send to a server integration after a purc
   </Step>
 
   <Step title="Save the product">
-    Click **Save**.
+    Click **Save**, or **Create product** if the product is new.
   </Step>
 </Steps>
 
@@ -47,9 +47,9 @@ Product commands tell Gamecart what to send to a server integration after a purc
 
 ## Understand triggers and quantity
 
-- **On Purchase** queues the command after the payment is approved.
-- **On Expiration** is scheduled after the payment is approved only when the purchased item has an expiration date.
-- **On Dispute** also covers refund, rejection, cancellation, and dispute payment outcomes.
+- **On purchase** queues the command after the payment is approved.
+- **On expiration** is scheduled after the payment is approved only when the purchased item has an expiration date.
+- **On dispute** also covers refund, rejection, cancellation, and dispute payment outcomes.
 - **Ignore quantity** queues the command once. When it is disabled, Gamecart queues one command for each purchased unit.
 
 ## Use the recipient placeholder
@@ -63,5 +63,5 @@ lp user {identifier} parent add vip
 `{identifier}` contains the recipient value collected at checkout. Its label and validation depend on your store's game configuration. Seller-created variables can collect other checkout information, but they cannot replace the delivery identifier.
 
 <Tip>
-  Use the placeholder help in **Commands** to review the available placeholders before saving a command.
+  Click the question mark in the **Commands** section to see every placeholder, with an example of each result.
 </Tip>

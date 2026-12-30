@@ -4,7 +4,7 @@ icon: "/images/icons/games/hytale.png"
 description: "Connect a Hytale server to Gamecart command delivery"
 ---
 
-Use this tutorial after you [connect a server](/tutorials/server-delivery/connect-server) with the `PLUGIN` method.
+Use this tutorial after you [connect a server](/tutorials/server-delivery/connect-server) with the **Plugin** method.
 
 ## Before you begin
 
@@ -12,10 +12,10 @@ Make sure you have:
 
 - Java 25.
 - Hytale Server release API `0.6.8`.
-- A Gamecart server configured as `PLUGIN`.
+- A Gamecart server that uses the **Plugin** method.
 - The Gamecart Hytale executor JAR.
 
-Download the current Hytale plugin from [Downloads](https://gamecart.gg/en/downloads). Choose Hytale. **Integrations > Servers** also links to Downloads.
+Download the current Hytale plugin from [Downloads](https://gamecart.gg/en/downloads). Choose Hytale. **Delivery > Servers** also links to Downloads, under **How to connect**.
 
 ## Install and configure the executor
 
@@ -31,12 +31,12 @@ pollIntervalSeconds=15
 debug=false
 ```
 
-Copy the server token from **Integrations > Servers**. Keep it secret.
+To copy the server token, open **Delivery > Servers**, open the server's row menu, and select **Show token**. Keep it secret.
 
-<Frame caption="Use the masked token from the Hytale connection assigned to this executor.">
+<Frame caption="Use the token of the Hytale server you are configuring.">
   <img
     src="/images/tutorials/server-delivery/server-token.png"
-    alt="Hytale server connection row with its masked token highlighted"
+    alt="Server token dialog with the Copy token button highlighted"
   />
 </Frame>
 

@@ -4,7 +4,7 @@ icon: "credit-card"
 description: "Add, enable, and order the payment methods buyers see at checkout"
 ---
 
-A gateway is a payment method buyers can pick at checkout. You manage them in **Settings > Gateways**. Buyers see the enabled gateways in the same order as your list.
+A gateway is a payment method buyers can pick at checkout. You manage them in **Settings > Payments**. Buyers see the enabled gateways in the same order as your list.
 
 | Gateway | Store currency | Setup guide |
 | --- | --- | --- |
@@ -46,7 +46,7 @@ A gateway is a payment method buyers can pick at checkout. You manage them in **
 
 ## Add a gateway
 
-1. In the dashboard, open **Settings > Gateways**.
+1. In the dashboard, open **Settings > Payments**.
 2. Click **Add gateway**.
 3. Find the provider and click **Add**.
 
@@ -57,23 +57,32 @@ A gateway is a payment method buyers can pick at checkout. You manage them in **
   />
 </Frame>
 
-4. The configuration window opens by itself. Paste the credentials from the provider, then click **Save Configuration**. Each provider guide shows where to find them.
+4. The configuration window opens by itself. Paste the credentials from the provider, then click **Save configuration**. Each provider guide shows where to find them.
 
-A new gateway starts disabled, so buyers don't see it until you turn it on.
+A new gateway starts turned off, so buyers don't see it until you turn it on.
 
 ## Enable and order your gateways
 
-<Frame caption="Each row has a drag handle, an on/off switch, and an edit button.">
+<Frame caption="Each row has a drag handle, a status, a Configure button, and an on/off switch.">
   <img
     src="/images/tutorials/payments/gateways-list.png"
-    alt="Payment gateways list with the drag handle, enable switch, edit button, and Add gateway button highlighted"
+    alt="Store gateways list with the drag handle, on/off switch, Configure button, and Add gateway button highlighted"
   />
 </Frame>
 
 1. Drag a row by its handle to change the checkout order.
-2. Turn on the switch to offer the gateway at checkout. Gamecart checks the saved credentials before it enables the gateway.
-3. Click the pencil to edit the credentials. Saved secrets appear masked, and you only need to paste a value when you replace it.
+2. Turn on the switch to offer the gateway at checkout. It only turns on when the required credentials are filled in.
+3. Click **Configure** to edit the credentials. Saved secrets appear masked, and you only need to paste a value when you replace it.
 4. Click **Add gateway** to add another provider.
+
+Each row shows the state of the gateway:
+
+| Status | Meaning |
+| --- | --- |
+| **Receiving** | Buyers can pick this gateway at checkout. |
+| **Off** | The gateway is configured but turned off. |
+| **Incomplete** | A required credential is missing. The row names it. |
+| **Unavailable** | The gateway doesn't work with this store, for example because of the store currency. |
 
 The trash icon removes a gateway and deletes its saved credentials. You can't remove a gateway while one of its orders is still pending.
 
@@ -83,7 +92,7 @@ The Manual gateway covers payments that happen outside Gamecart, such as a bank 
 
 1. Add **Manual** from the **Add gateway** window.
 2. Write the **Payment instructions**: where to pay and how to send proof.
-3. Click **Save Configuration**, then turn the gateway on.
+3. Click **Save configuration**, then turn the gateway on.
 
 <Frame caption="Buyers see these instructions at checkout.">
   <img
@@ -92,4 +101,4 @@ The Manual gateway covers payments that happen outside Gamecart, such as a bank 
   />
 </Frame>
 
-A manual order stays **Pending** until you confirm the payment yourself. Open the order in **Sales > Orders** and click **Approve**. Delivery starts after the approval.
+A manual order stays **Pending** until you confirm the payment yourself. Open the order in **Sales > Orders**, click **Actions**, and select **Approve**. Gamecart approves the order right away and starts its deliveries.

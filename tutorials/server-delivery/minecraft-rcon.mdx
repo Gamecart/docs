@@ -20,11 +20,11 @@ Limit public access to the RCON service that Gamecart needs. If your deployment 
 
 ## Create the RCON server integration
 
-1. In the dashboard, open **Integrations > Servers**.
-2. Click **Create Server**.
+1. In the dashboard, open **Delivery > Servers**.
+2. Click **Create server**.
 3. Set **Delivery method** to **RCON** and enter a **Name** you will recognize.
-4. Enter the public RCON host. Use a DNS hostname or IP address that Gamecart can reach.
-5. Enter the RCON port. The dashboard accepts ports from `1` through `65535`.
+4. Enter the public address in **RCON host**. Use a DNS hostname or IP address that Gamecart can reach.
+5. Enter the **RCON port**. The dashboard accepts ports from `1` through `65535`.
 6. Enter the **RCON password** and click **Create server**.
 
 <Frame caption="Select RCON, then enter the public connection details supplied by your server host.">
@@ -38,7 +38,7 @@ RCON server integrations do not use a server token. Do not copy a token from ano
 
 ## Verify the connection details
 
-After saving, return to **Integrations > Servers**. The list shows the configured host and port and whether the integration has a password. It never displays the RCON password.
+After saving, return to **Delivery > Servers**. The list shows the configured host and port under the server's name, and **Address not configured** or **Password not configured** when one is missing. It never displays the RCON password. After the first delivery, it also shows when the last command was sent.
 
 Create a controlled product command and place a controlled order. Check the command status in the dashboard and confirm the result on the game server.
 
@@ -46,7 +46,7 @@ If a command needs attention, confirm whether it ran on the server before you re
 
 ## Troubleshoot a failed delivery
 
-Check that RCON is enabled, the public host and port are correct, and the firewall permits the connection. Then update the server integration if needed and run another controlled test.
+Open **Delivery > Commands** and read the reason under the failed command. Check that RCON is enabled, the public host and port are correct, and the firewall permits the connection. Then update the server integration if needed and run another controlled test.
 
 Keep the RCON password private. Do not include it in screenshots, logs, repositories, or support messages.
 
