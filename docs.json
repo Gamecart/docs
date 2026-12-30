@@ -61,6 +61,12 @@
             ]
           },
           {
+            "group": "AI assistants",
+            "pages": [
+              "mcp/hosted"
+            ]
+          },
+          {
             "group": "Payment gateway guides",
             "hidden": true,
             "searchable": true,
@@ -104,6 +110,7 @@
               "api-reference/rate-limits",
               "api-reference/errors",
               "api-reference/pagination",
+              "api-reference/idempotency",
               "api-reference/changelog"
             ]
           },

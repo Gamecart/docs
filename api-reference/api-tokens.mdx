@@ -58,6 +58,12 @@ Checking a write scope also checks the read scope of the same resource. You can 
 | Run delivery commands from your own executor | `commands:execute`. Add `commands:read` to inspect the queue. |
 | Provision game servers | `servers:read` and `servers:write`. |
 | Manage webhooks as code | `webhooks:read` and `webhooks:write`. |
+| Keep the catalog in sync with another system | `catalog:read` and `catalog:write`. Add `commands:write` if it also sets the products' delivery commands or variables, or creates and edits variables. |
+| Upload product images | `media:write`, and `catalog:write` to attach them to products or categories. |
+| Run promotions | `coupons:read` and `coupons:write`. |
+| Build sales reports | `stats:read`. |
+| Check or change store settings | `settings:read`, and `settings:write` to change them. |
+| Look up buyers and bans | `customers:read`. It includes buyer data. |
 
 The full list of scopes and what each allows is on [Authentication](/api-reference/authentication#scopes).
 
@@ -83,5 +89,6 @@ Never expose the token in storefront JavaScript, public repositories, logs, scre
 - Create one token per external system. Each token has its own [rate limit](/api-reference/rate-limits).
 - Name tokens after the system, not a person.
 - Keep scopes minimal, and grant `orders:approve` only to systems that confirm payments.
+- Grant `commands:write` together with `catalog:write` only to systems that should decide what runs on your game server.
 - Regenerate tokens after a team member leaves or when you suspect a leak.
 - Delete unused tokens instead of keeping them as backups.
