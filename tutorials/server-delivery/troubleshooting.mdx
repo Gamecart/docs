@@ -55,7 +55,7 @@ Run a controlled test before you use server delivery for live purchases. Use a d
 | Executor lost its connection | Wait. It retries on its own and reconnects when Gamecart is reachable again. If it stays disconnected, check the server's network access and run `gamecart status`. |
 | Executor keeps retrying with `401` or `403` | Gamecart is rejecting the server token. Check the token and API URL, then run `gamecart reload`. |
 | Command remains processing | Confirm the executor and callback path before you take manual action. |
-| Command failed | Read the reason shown under the command in **Delivery > Commands** and verify the target command manually. |
+| Command failed | Read the reason shown under the command in **Delivery > Commands**. `COMMAND_REJECTED` and `LOCAL_DISPATCH_REJECTED` mean the server did not accept the command. Run it in the server console to see why. |
 | RCON is uncertain | Check the server for the command's effect before you resend it. |
 
 <Warning>
