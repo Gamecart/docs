@@ -61,6 +61,12 @@
             ]
           },
           {
+            "group": "Customization",
+            "pages": [
+              "tutorials/customization/edit-theme-locally"
+            ]
+          },
+          {
             "group": "AI assistants",
             "pages": [
               "mcp/hosted"
