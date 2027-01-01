@@ -4,6 +4,18 @@ icon: "history"
 description: "Changes to the Gamecart Seller API and webhooks"
 ---
 
+<Update label="December 2026" description="Category redirects and late payments" tags={["API", "Webhooks"]}>
+  ## Categories
+
+  - The category object has `redirectUrl` and `redirectNewTab`. With `redirectUrl`, opening the category in the storefront leads to that link instead of its own page. Send `null` to remove the redirect.
+  - A category with a redirect can't be used in `parentCategoryId` or `alsoShownInCategoryIds` of another category, and a category that lists others can't have a `redirectUrl`. Both are refused with `400`.
+
+  ## Orders
+
+  - Approving an order now works on cancelled orders too, not only on pending ones.
+  - A cancelled or rejected order can become `APPROVED` when the provider confirms a payment late. The `order.payment_approved` webhook goes out then, after the `order.payment_cancelled` or `order.payment_rejected` you already received.
+</Update>
+
 <Update label="December 2026" description="Catalog, media, statistics, settings, and customers" tags={["API"]}>
   ## New resources
 

@@ -33,7 +33,7 @@ Each operation declares the scopes it needs, and a token must have all of them. 
 | `orders:read` | List and read orders, their notes, and their commands. |
 | `orders:buyer:read` | Include the buyer's name, e-mail, identifier, billing details, and checkout field answers in orders, and the buyer's e-mail and name in queued commands. Also required to filter by buyer. |
 | `orders:write` | Add and delete notes, correct the delivery identifier, and resend delivery commands. |
-| `orders:approve` | Approve pending orders. |
+| `orders:approve` | Approve pending or cancelled orders. |
 | `orders:cancel` | Cancel pending orders and mark approved orders as refunded. |
 | `commands:read` | List and read the delivery command queue. |
 | `commands:write` | Retry, edit, and delete queued commands. With `catalog:write`, set a product's commands and variables, and create or edit variables. |

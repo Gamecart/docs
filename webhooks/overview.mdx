@@ -53,6 +53,8 @@ You can also manage endpoints through the API with the `webhooks:read` and `webh
 
 When a dispute closes in the store's favor, Gamecart sends `order.payment_approved` again with the same `eventId` as the original approval. The order was already delivered at that first approval, so don't deliver it again. Deduplicating by `eventId` handles this.
 
+A cancelled or rejected order can still be approved, for example when a bank slip is confirmed after the order expired. You then receive `order.payment_approved` after `order.payment_cancelled` or `order.payment_rejected`. Deliver the order, even if your system had already closed it.
+
 Manual orders created in the dashboard do not send seller webhooks.
 
 ### Diagnostic event

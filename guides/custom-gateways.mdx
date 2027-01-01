@@ -201,6 +201,7 @@ Rules:
 
 - `eventId` in the body must match `Gamecart-Event-Id`.
 - `status` must not be `PENDING`.
+- `APPROVED` is accepted even if the order was already cancelled or rejected, so send it when a payment is confirmed late. Use a new `eventId`.
 - Allowed status values are `APPROVED`, `REJECTED`, `CANCELLED`, `REFUNDED`, and `DISPUTE`.
 - `amount` must match the order total exactly.
 - `currency` must match the order currency, case-insensitively.
